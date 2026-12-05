@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Admin\AdminTenantController;
 use App\Http\Controllers\Api\Admin\FinanceController;
 use App\Http\Controllers\Api\Admin\LogController as AdminLogController;
 use App\Http\Controllers\Api\Admin\StatsController;
+use App\Http\Controllers\Api\AppReleaseController;
 use App\Http\Controllers\Api\ClientLogController;
 use App\Http\Controllers\Api\MobileAuthController;
 use App\Http\Controllers\Api\MobileComplaintController;
@@ -19,6 +20,7 @@ Route::post('/login', [MobileAuthController::class, 'login'])->middleware('throt
 Route::get('health', function () {
     return response()->json(['status' => 'OK']);
 });
+Route::get('/app-version', [AppReleaseController::class, 'show']);
 
 Route::middleware('auth:sanctum')->group(function () {
 
@@ -110,6 +112,7 @@ Route::middleware(['auth:sanctum', 'role:admin,staff'])
         Route::get('/tenants/{uuid}/payments', [AdminTenantController::class, 'payments']);
 
         Route::middleware('role:admin')->group(function () {
+            Route::post('/app-release', [AppReleaseController::class, 'store']);
             Route::get('/logs/stats', [AdminLogController::class, 'stats']);
             Route::get('/logs', [AdminLogController::class, 'index']);
             Route::get('/logs/{id}', [AdminLogController::class, 'show']);
