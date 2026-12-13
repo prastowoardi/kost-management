@@ -103,9 +103,12 @@ Route::middleware(['auth:sanctum', 'role:admin,staff'])
         Route::get('/tenants/active', [AdminTenantController::class, 'activeTenants']);
         Route::get('/rooms', [AdminRoomController::class, 'index']);
         Route::get('/rooms/available', [AdminTenantController::class, 'availableRooms']);
+        Route::get('/rooms/facilities', [AdminRoomController::class, 'facilities']);
+        Route::post('/rooms', [AdminRoomController::class, 'store']);
         Route::get('/rooms/{uuid}', [AdminRoomController::class, 'show']);
         Route::match(['put', 'patch', 'post'], '/rooms/{uuid}', [AdminRoomController::class, 'update']);
         Route::put('/rooms/{uuid}/status', [AdminRoomController::class, 'updateStatus']);
+        Route::delete('/rooms/{uuid}', [AdminRoomController::class, 'destroy']);
         Route::post('/tenants/store', [AdminTenantController::class, 'store']);
         Route::match(['put', 'patch', 'post'], '/tenants/update/{uuid}', [AdminTenantController::class, 'update']);
         Route::post('/tenants/delete/{uuid}', [AdminTenantController::class, 'destroy']);
