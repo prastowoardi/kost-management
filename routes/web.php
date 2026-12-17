@@ -31,7 +31,31 @@ Route::get('/', function () {
     $sisaKamar = Room::where('status', 'available')->count();
     $hargaMulai = Room::where('status', 'available')->min('price') ?? Room::min('price');
 
-    return view('welcome', compact('sisaKamar', 'hargaMulai'));
+    $galleryPhotos = collect([
+        ['src' => 'https://i.ibb.co.com/4ZkhL9Zr/Whats-App-Image-2026-03-10-at-21-57-52.jpg', 'title' => 'Tampak Depan'],
+        ['src' => 'https://i.ibb.co.com/QFGbzM3M/Whats-App-Image-2026-03-10-at-21-57-51.jpg', 'title' => 'Teras'],
+        ['src' => 'https://i.ibb.co.com/JwyyvbGV/Whats-App-Image-2026-03-10-at-21-57-49.jpg', 'title' => 'Kamar'],
+        ['src' => 'https://i.ibb.co.com/84Kc6X01/Whats-App-Image-2026-03-10-at-21-57-50.jpg', 'title' => 'Kamar Mandi'],
+    ]);
+
+    $roomPhotos = Room::whereNotNull('images')
+        ->orderBy('room_number')
+        ->get(['room_number', 'images'])
+        ->flatMap(function (Room $room) {
+            $images = is_string($room->images) ? json_decode($room->images, true) : ($room->images ?? []);
+
+            return collect($images)
+                ->filter()
+                ->map(fn (string $path) => [
+                    'src' => \App\Support\MediaUrl::resolve($path),
+                    'title' => 'Kamar '.$room->room_number,
+                ]);
+        })
+        ->filter(fn (array $item) => ! empty($item['src']));
+
+    $galleryPhotos = $galleryPhotos->concat($roomPhotos)->unique('src')->values()->all();
+
+    return view('welcome', compact('sisaKamar', 'hargaMulai', 'galleryPhotos'));
 });
 
 // Obsolete: some browsers auto-request /favicon.ico; serve the brand mark as PNG.

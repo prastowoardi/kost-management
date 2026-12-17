@@ -125,9 +125,13 @@
             </section>
 
             <section id="fasilitas" class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-4 mb-24">
+                @php
+                    $galleryPhotos = $galleryPhotos ?? [];
+                    $coverPhoto = $galleryPhotos[0]['src'] ?? asset('serrata.png');
+                @endphp
                 <div class="md:col-span-2 md:row-span-2 relative overflow-hidden rounded-[2.5rem] shadow-sm bento-card h-[400px] md:h-full">
-                    <img src="https://i.ibb.co.com/4ZkhL9Zr/Whats-App-Image-2026-03-10-at-21-57-52.jpg" 
-                        class="absolute inset-0 w-full h-full object-cover z-0" alt="Kamar Utama">
+                    <img src="{{ $coverPhoto }}"
+                        class="absolute inset-0 w-full h-full object-cover z-0" alt="{{ $galleryPhotos[0]['title'] ?? 'Serrata Kost' }}">
 
                     <button type="button"
                         aria-label="Putar video Room Tour Serrata Kost"
@@ -155,17 +159,19 @@
                         <span class="text-xs font-bold text-pink-600">Female Only</span>
                     </div>
 
-                    <a class="spotlight absolute bottom-6 right-6 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-slate-800 shadow-sm backdrop-blur transition hover:bg-white cursor-pointer"
-                        data-src="https://i.ibb.co.com/4ZkhL9Zr/Whats-App-Image-2026-03-10-at-21-57-52.jpg"
-                        data-title="Tampak Depan">
-                        <svg class="h-3.5 w-3.5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                        </svg>
-                        <span>Lihat 4 Foto</span>
-                    </a>
-                    <a class="spotlight hidden" data-src="https://i.ibb.co.com/QFGbzM3M/Whats-App-Image-2026-03-10-at-21-57-51.jpg" data-title="Teras"></a>
-                    <a class="spotlight hidden" data-src="https://i.ibb.co.com/JwyyvbGV/Whats-App-Image-2026-03-10-at-21-57-49.jpg" data-title="Kamar"></a>
-                    <a class="spotlight hidden" data-src="https://i.ibb.co.com/84Kc6X01/Whats-App-Image-2026-03-10-at-21-57-50.jpg" data-title="Kamar Mandi"></a>
+                    @if (count($galleryPhotos) > 0)
+                        <a class="spotlight absolute bottom-6 right-6 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-slate-800 shadow-sm backdrop-blur transition hover:bg-white cursor-pointer"
+                            data-src="{{ $galleryPhotos[0]['src'] }}"
+                            data-title="{{ $galleryPhotos[0]['title'] }}">
+                            <svg class="h-3.5 w-3.5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>Lihat {{ count($galleryPhotos) }} Foto</span>
+                        </a>
+                        @foreach (array_slice($galleryPhotos, 1) as $photo)
+                            <a class="spotlight hidden" data-src="{{ $photo['src'] }}" data-title="{{ $photo['title'] }}"></a>
+                        @endforeach
+                    @endif
                 </div>
 
                 <div class="bg-rose-50 dark:bg-rose-900/20 p-8 rounded-[2.5rem] border border-rose-100 dark:border-rose-800 bento-card">
