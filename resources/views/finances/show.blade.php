@@ -66,19 +66,21 @@
                         <div class="md:col-span-2">
                             <p class="text-sm font-medium text-stone-500">Bukti Transaksi</p>
                             @php
-                                $receiptPath = $finance->receipt_file ?? $finance->payment?->receipt_file;
+                                $receiptPath = $finance->receipt_path;
+                                $receiptUrl = $finance->receipt_url;
                             @endphp
-                            @if($receiptPath)
-                                @if(in_array(strtolower(pathinfo($receiptPath, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif']))
+                            @if($receiptPath && $receiptUrl)
+                                @if(in_array(strtolower(pathinfo($receiptPath, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp']))
                                     <div class="mb-3 mt-2">
-                                        <img src="{{ Storage::url($receiptPath) }}"
+                                        <img src="{{ $receiptUrl }}"
                                             alt="Bukti Transaksi"
                                             class="max-w-xs rounded-xl border border-stone-200 p-1 shadow-md">
                                     </div>
                                 @endif
 
-                                <a href="{{ Storage::url($receiptPath) }}"
+                                <a href="{{ $receiptUrl }}"
                                     target="_blank"
+                                    rel="noopener noreferrer"
                                     class="btn-secondary btn-sm mt-2 inline-flex">
                                         <svg class="h-4 w-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />

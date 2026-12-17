@@ -15,8 +15,17 @@ class UserController extends Controller
     public function index()
     {
         $users = User::latest()->paginate(15);
+        $roleCounts = User::query()
+            ->selectRaw('role, COUNT(*) as aggregate')
+            ->groupBy('role')
+            ->pluck('aggregate', 'role');
 
-        return view('users.index', compact('users'));
+        return view('users.index', [
+            'users' => $users,
+            'adminCount' => (int) ($roleCounts['admin'] ?? 0),
+            'staffCount' => (int) ($roleCounts['staff'] ?? 0),
+            'tenantCount' => (int) ($roleCounts['tenant'] ?? 0),
+        ]);
     }
 
     public function create()

@@ -139,15 +139,16 @@
                             <div class="md:col-span-2">
                                 <div class="form-group">
                                     <label class="form-label">Bukti Transaksi</label>
-                                    @if($finance->receipt_file)
+                                    @if($finance->receipt_file && $finance->receipt_url)
                                     <div class="mb-3 rounded-xl border border-dashed border-stone-300 bg-stone-50 p-3">
                                         <p class="mb-2 text-xs font-bold uppercase tracking-wider text-stone-500">File Saat Ini:</p>
-                                        @if(Str::endsWith($finance->receipt_file, '.pdf'))
-                                            <a href="{{ Storage::url($finance->receipt_file) }}" target="_blank" class="inline-flex items-center font-medium text-brand-600 hover:text-brand-800">
-                                                <span class="mr-2 text-xl">📄</span> Lihat PDF
+                                        @if(Str::endsWith(strtolower($finance->receipt_file), '.pdf'))
+                                            <a href="{{ $finance->receipt_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-medium text-brand-600 hover:text-brand-800">
+                                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                                Lihat PDF
                                             </a>
                                         @else
-                                            <img src="{{ Storage::url($finance->receipt_file) }}" alt="Bukti" class="max-w-xs rounded-xl border border-stone-200 shadow-sm">
+                                            <img src="{{ $finance->receipt_url }}" alt="Bukti" class="max-w-xs rounded-xl border border-stone-200 shadow-sm">
                                         @endif
                                     </div>
                                     @endif

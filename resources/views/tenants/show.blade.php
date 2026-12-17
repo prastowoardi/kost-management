@@ -83,9 +83,13 @@
                                                 <p class="font-bold text-stone-900">{{ $tenant->emergency_contact_name ?? '-' }}</p>
                                                 <p class="text-sm text-stone-700 tabular">{{ $tenant->emergency_contact_phone ?? '-' }}</p>
                                             </div>
-                                            @if($tenant->emergency_contact_phone)
-                                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $tenant->emergency_contact_phone) }}"
+                                            @php
+                                                $waEmergency = \App\Support\MediaUrl::waNumber($tenant->emergency_contact_phone);
+                                            @endphp
+                                            @if($waEmergency)
+                                                <a href="https://wa.me/{{ $waEmergency }}"
                                                 target="_blank"
+                                                rel="noopener noreferrer"
                                                 class="btn-success btn-sm shrink-0">
                                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
                                                     Hubungi

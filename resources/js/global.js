@@ -127,7 +127,11 @@ document.addEventListener('click', (e) => {
     if (!('ontouchstart' in window)) {
         const dateInput = e.target.closest('input[type="date"], input[type="month"]');
         if (dateInput && typeof dateInput.showPicker === 'function') {
-            dateInput.showPicker();
+            try {
+                dateInput.showPicker();
+            } catch (_) {
+                // Abaikan jika browser membatasi showPicker() pada kondisi tertentu
+            }
         }
     }
 
@@ -166,6 +170,16 @@ document.addEventListener('submit', (e) => {
     if (form) {
         e.preventDefault();
         window.confirmDelete(e, form.id, form.dataset.confirmDeleteForm || 'data ini');
+        return;
+    }
+
+    const lockForm = e.target.closest('form[data-disable-on-submit]');
+    if (lockForm) {
+        const btn = lockForm.querySelector('[type="submit"]');
+        if (btn && !btn.disabled) {
+            btn.disabled = true;
+            btn.textContent = lockForm.dataset.disableOnSubmit || 'Memproses...';
+        }
     }
 });
 

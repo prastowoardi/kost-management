@@ -80,8 +80,8 @@
                     </div>
 
                     <div class="mb-7">
-                        <h2 class="text-2xl font-extrabold tracking-tight text-stone-900">Welcome back</h2>
-                        <p class="mt-1 text-stone-500">Silakan login untuk melanjutkan</p>
+                        <h2 class="text-2xl font-extrabold tracking-tight text-stone-900">Selamat Datang Kembali</h2>
+                        <p class="mt-1 text-stone-500">Silakan masuk untuk melanjutkan</p>
                     </div>
 
                     <!-- Session Status -->
@@ -114,7 +114,7 @@
                         <!-- Email -->
                         <div>
                             <label for="email" class="form-label mb-1.5">
-                                Email Address
+                                Alamat Email
                             </label>
                             <div class="relative">
                                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
@@ -174,7 +174,7 @@
                         <!-- Submit Button -->
                         <button type="submit" 
                                 class="btn btn-primary w-full">
-                            Sign In
+                            Masuk
                         </button>
                     </form>
 

@@ -24,7 +24,7 @@
         </div>
     </x-slot>
 
-    <div class="page-container pt-4 sm:pt-5 pb-8 sm:pb-10" x-data="{ openDetail: false, selectedReceipt: {} }">
+    <div class="page-container pt-4 sm:pt-5 pb-8 sm:pb-10" x-data="{ openDetail: false, selectedReceipt: {} }" @keydown.escape.window="openDetail = false">
 
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div class="card p-5">
@@ -80,7 +80,7 @@
             </div>
         </div>
 
-        <form method="GET">
+        <form method="GET" class="mb-6">
             <x-filter-panel reset="{{ route('finances.index') }}">
                 <div class="lg:col-span-4" x-data="dateRangePicker" data-start-date="{{ $startDate }}" data-end-date="{{ $endDate }}">
                     <div class="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-400">Rentang Tanggal</div>
@@ -88,7 +88,7 @@
                         <div>
                             <label class="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-stone-400">Dari</label>
                             <input type="date" name="start_date" value="{{ $startDate }}"
-                                @change="endDate = null" x-model="startDate"
+                                @change="if (endDate && startDate && endDate < startDate) endDate = ''" x-model="startDate"
                                 class="w-full rounded-xl border-stone-200 bg-white px-3 py-2 text-sm shadow-sm transition focus:border-brand-500 focus:ring-brand-500">
                         </div>
                         <div>
@@ -115,7 +115,7 @@
         </form>
 
         <div class="card overflow-hidden">
-            <div class="p-5 sm:p-6">
+            <div class="card-body">
                 <div class="overflow-x-auto">
                     <table class="min-w-max w-full">
                         <thead>
@@ -155,13 +155,15 @@
                                             @if ($finance->type == 'income' && $finance->payment && $finance->payment->receipt_path)
                                                 <button type="button"
                                                     @click="
-                                                        selectedReceipt = {
-                                                            invoice_number: '{{ $finance->payment->invoice_number ?? 'INV-' . date('Ymd') . '-' . $finance->id }}',
-                                                            file_url: '{{ $finance->payment->receipt_url }}'
-                                                        };
+                                                        selectedReceipt = @js([
+                                                            'invoice_number' => $finance->payment->invoice_number ?? 'INV-' . date('Ymd') . '-' . $finance->id,
+                                                            'file_url' => $finance->payment->receipt_url,
+                                                            'is_pdf' => Str::endsWith(strtolower($finance->payment->receipt_path), '.pdf'),
+                                                        ]);
                                                         openDetail = true;
                                                     "
-                                                    class="rounded-lg p-1.5 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600"
+                                                    aria-label="Lihat berkas kwitansi"
+                                                    class="rounded-lg p-2 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600"
                                                     title="Lihat Berkas Kwitansi">
                                                     <svg class="h-5 w-5" fill="none" stroke="currentColor"
                                                         viewBox="0 0 24 24">
@@ -173,7 +175,8 @@
                                             @endif
 
                                             <a href="{{ route('finances.show', $finance) }}"
-                                                class="rounded-lg p-1.5 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600"
+                                                aria-label="Detail transaksi"
+                                                class="rounded-lg p-2 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600"
                                                 title="Detail Transaksi">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
@@ -186,7 +189,8 @@
                                             </a>
 
                                             <a href="{{ route('finances.edit', $finance) }}"
-                                                class="rounded-lg p-1.5 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600"
+                                                aria-label="Edit transaksi"
+                                                class="rounded-lg p-2 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600"
                                                 title="Edit Transaksi">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
@@ -205,7 +209,8 @@
                                             <button
                                                 data-confirm-delete="delete-finance-{{ $finance->id }}"
                                                 data-item-name="Transaksi ini"
-                                                class="rounded-lg p-1.5 text-stone-400 transition hover:bg-red-50 hover:text-red-600"
+                                                aria-label="Hapus transaksi"
+                                                class="rounded-lg p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-600"
                                                 title="Hapus Transaksi">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
@@ -256,16 +261,23 @@
                                     x-text="selectedReceipt.invoice_number"></span>
                             </h3>
                         </div>
-                        <button type="button" @click="openDetail = false"
-                            class="text-2xl font-bold text-stone-400 hover:text-stone-600">&times;</button>
+                        <button type="button" @click="openDetail = false" aria-label="Tutup modal"
+                            class="rounded-lg p-1.5 text-stone-400 transition hover:bg-stone-200/60 hover:text-stone-700">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
                     </div>
                     <div class="bg-white p-6">
                         <div
                             class="w-full overflow-hidden rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-2 shadow-inner">
                             <div
                                 class="flex h-96 w-full items-center justify-center overflow-auto rounded-xl bg-white">
-                                <img :src="selectedReceipt.file_url"
-                                    class="mx-auto max-h-full max-w-full object-contain" />
+                                <template x-if="selectedReceipt.is_pdf">
+                                    <iframe :src="selectedReceipt.file_url" class="h-full w-full rounded-xl border-none"></iframe>
+                                </template>
+                                <template x-if="!selectedReceipt.is_pdf">
+                                    <img :src="selectedReceipt.file_url" alt="Bukti Kwitansi"
+                                        class="mx-auto max-h-full max-w-full object-contain" />
+                                </template>
                             </div>
                         </div>
                     </div>

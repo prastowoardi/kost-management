@@ -6,10 +6,12 @@
             </h2>
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('rooms.edit', $room) }}" class="btn-primary btn-sm">
-                    ✏️ Edit
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Edit
                 </a>
                 <a href="{{ route('rooms.index') }}" class="btn-secondary btn-sm">
-                    ← Kembali
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    Kembali
                 </a>
             </div>
         </div>
@@ -26,14 +28,14 @@
                     <!-- Images Gallery -->
                     @php
                         $images = is_string($room->images) ? json_decode($room->images, true) : $room->images;
-                        $firstImage = $images && count($images) > 0 ? Storage::url($images[0]) : null;
+                        $firstImage = $images && count($images) > 0 ? \App\Support\MediaUrl::resolve($images[0]) : null;
                     @endphp
 
                     @if($images && count($images) > 0)
                     <div class="card overflow-hidden">
                         <div class="card-header">
                             <h3 class="section-title">
-                                📸 Foto Kamar ({{ count($images) }} foto)
+                                Foto Kamar ({{ count($images) }} foto)
                             </h3>
                         </div>
                         <div class="card-body">
@@ -49,7 +51,7 @@
                             <!-- Thumbnail Grid -->
                             <div class="grid grid-cols-4 md:grid-cols-5 gap-3">
                                 @foreach($images as $index => $image)
-                                @php $imagePath = Storage::url($image); @endphp
+                                @php $imagePath = \App\Support\MediaUrl::resolve($image); @endphp
                                 <div class="relative group">
                                     <img src="{{ $imagePath }}"
                                             alt="Foto Kamar {{ $index + 1 }}"
@@ -159,7 +161,7 @@
                             @if($room->activeTenant)
                             <div class="flex items-center gap-3 mb-4">
                                 @if($room->activeTenant->photo)
-                                <img src="{{ Storage::url($room->activeTenant->photo) }}" class="h-12 w-12 rounded-full object-cover ring-2 ring-brand-100" alt="{{ $room->activeTenant->name }}">
+                                <img src="{{ $room->activeTenant->photo_url }}" class="h-12 w-12 rounded-full object-cover ring-2 ring-brand-100" alt="{{ $room->activeTenant->name }}">
                                 @else
                                 <div class="avatar h-12 w-12 text-base">
                                     <span>{{ substr($room->activeTenant->name, 0, 1) }}</span>
@@ -247,7 +249,7 @@
                 <div class="card overflow-hidden">
                     <div class="card-header">
                         <h3 class="section-title">
-                            📜 Histori Penghuni & Pembayaran ({{ $room->tenants->count() }} penghuni)
+                            Riwayat Penghuni & Pembayaran ({{ $room->tenants->count() }} penghuni)
                         </h3>
                     </div>
                     <div class="card-body">
@@ -258,7 +260,7 @@
                                 <div class="flex flex-wrap items-center justify-between gap-3 bg-stone-50 px-4 py-3">
                                     <div class="flex items-center gap-3 min-w-0">
                                         @if($tenant->photo)
-                                        <img src="{{ Storage::url($tenant->photo) }}" class="h-10 w-10 rounded-full object-cover" alt="{{ $tenant->name }}">
+                                        <img src="{{ $tenant->photo_url }}" class="h-10 w-10 rounded-full object-cover" alt="{{ $tenant->name }}">
                                         @else
                                         <div class="avatar h-10 w-10">
                                             <span>{{ substr($tenant->name, 0, 1) }}</span>

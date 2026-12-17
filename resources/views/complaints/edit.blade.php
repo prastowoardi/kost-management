@@ -60,10 +60,11 @@
                                 <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-stone-400">Foto Keluhan</p>
                                 <div class="grid grid-cols-3 gap-4 sm:grid-cols-5">
                                     @foreach($complaint->images as $image)
-                                    <img src="{{ Storage::url($image) }}"
+                                    @php $complaintImgUrl = \App\Support\MediaUrl::resolve($image); @endphp
+                                    <img src="{{ $complaintImgUrl }}"
                                             alt="Foto Keluhan"
                                             class="h-24 w-full cursor-pointer rounded-2xl border border-stone-100 object-cover shadow-sm transition hover:opacity-75"
-                                            data-open-image="{{ Storage::url($image) }}">
+                                            data-open-image="{{ $complaintImgUrl }}">
                                     @endforeach
                                 </div>
                             </div>

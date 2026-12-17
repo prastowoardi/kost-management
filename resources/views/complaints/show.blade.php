@@ -97,7 +97,7 @@
                                     {{-- $imagePath adalah string, bukan object --}}
                                     @foreach($complaint->images as $imagePath)
                                         @php
-                                            $imageUrl = Storage::url($imagePath);
+                                            $imageUrl = \App\Support\MediaUrl::resolve($imagePath);
                                         @endphp
                                         <a href="{{ $imageUrl }}" target="_blank" class="group relative block overflow-hidden rounded-2xl border border-stone-100 shadow-sm transition duration-200 hover:shadow-lift">
                                             <img src="{{ $imageUrl }}"
@@ -124,8 +124,9 @@
                         @endif
 
                         <div class="mt-8 flex justify-end border-t border-stone-100 pt-6">
-                            <a href="{{ route('complaints.index') }}" class="btn-ghost">
-                                <i class="fas fa-arrow-left mr-1"></i> Kembali ke Daftar
+                            <a href="{{ route('complaints.index') }}" class="btn-secondary btn-sm">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                                Kembali ke Daftar
                             </a>
                             {{-- Tambahkan tombol Edit/Update jika pengguna adalah Admin/Manajer --}}
                             {{-- <a href="{{ route('complaints.edit', $complaint) }}" class="ml-3 px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-600 transition duration-150">

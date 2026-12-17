@@ -2,11 +2,11 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="page-title">
-                {{ __('User Management') }}
+                {{ __('Manajemen Pengguna') }}
             </h2>
             <a href="{{ route('users.create') }}" class="btn-primary btn-sm">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Tambah User
+                Tambah Pengguna
             </a>
         </div>
     </x-slot>
@@ -25,7 +25,7 @@
                                 </svg>
                             </div>
                             <div class="ml-4">
-                                <p class="text-sm text-stone-500">Total Users</p>
+                                <p class="text-sm text-stone-500">Total Pengguna</p>
                                 <p class="text-2xl font-bold text-stone-900 tabular">{{ $users->total() }}</p>
                             </div>
                         </div>
@@ -42,7 +42,7 @@
                             </div>
                             <div class="ml-4">
                                 <p class="text-sm text-stone-500">Admin</p>
-                                <p class="text-2xl font-bold text-stone-900 tabular">{{ $users->where('role', 'admin')->count() }}</p>
+                                <p class="text-2xl font-bold text-stone-900 tabular">{{ $adminCount }}</p>
                             </div>
                         </div>
                     </div>
@@ -58,7 +58,7 @@
                             </div>
                             <div class="ml-4">
                                 <p class="text-sm text-stone-500">Staff</p>
-                                <p class="text-2xl font-bold text-stone-900 tabular">{{ $users->where('role', 'staff')->count() }}</p>
+                                <p class="text-2xl font-bold text-stone-900 tabular">{{ $staffCount }}</p>
                             </div>
                         </div>
                     </div>
@@ -73,8 +73,8 @@
                                 </svg>
                             </div>
                             <div class="ml-4">
-                                <p class="text-sm text-stone-500">Tenants</p>
-                                <p class="text-2xl font-bold text-stone-900 tabular">{{ $users->where('role', 'tenant')->count() }}</p>
+                                <p class="text-sm text-stone-500">Penghuni</p>
+                                <p class="text-2xl font-bold text-stone-900 tabular">{{ $tenantCount }}</p>
                             </div>
                         </div>
                     </div>
@@ -82,18 +82,18 @@
             </div>
 
             <!-- Users Table -->
-            <div class="card">
+            <div class="card overflow-hidden">
                 <div class="card-body">
                     <div class="overflow-x-auto">
                         <table class="min-w-max w-full">
                             <thead>
                                 <tr>
-                                    <th>User</th>
+                                    <th>Pengguna</th>
                                     <th>Email</th>
-                                    <th>Role</th>
+                                    <th>Peran</th>
                                     <th>Status</th>
-                                    <th>Joined</th>
-                                    <th class="text-right">Actions</th>
+                                    <th>Bergabung</th>
+                                    <th class="text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -109,7 +109,7 @@
                                             <div class="ml-3">
                                                 <div class="text-sm font-medium text-stone-900">{{ $user->name }}</div>
                                                 @if($user->id === auth()->id())
-                                                <span class="text-xs text-brand-600 font-semibold">(You)</span>
+                                                <span class="text-xs text-brand-600 font-semibold">(Anda)</span>
                                                 @endif
                                             </div>
                                         </div>
@@ -131,14 +131,14 @@
                                     </td>
                                     <td>
                                         <span class="{{ $user->is_active ? 'badge-success' : 'badge-danger' }}">
-                                            {{ $user->is_active ? 'Active' : 'Inactive' }}
+                                            {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
                                         </span>
                                     </td>
                                     <td class="text-stone-500 tabular">
                                         {{ $user->created_at->format('d M Y') }}
                                     </td>
                                     <td class="text-right">
-                                        <div class="flex items-center justify-end gap-3">
+                                        <div class="flex items-center justify-end gap-1">
                                             <!-- Toggle Status -->
                                             @if($user->id !== auth()->id())
                                             <form action="{{ route('users.toggleStatus', $user) }}" method="POST" id="toggle-form-{{ $user->id }}" class="inline">
@@ -147,8 +147,9 @@
                                                 <button type="button"
                                                         data-confirm-status="toggle-form-{{ $user->id }}"
                                                         data-status="{{ $user->is_active ? 'inactive' : 'active' }}"
-                                                        class="{{ $user->is_active ? 'text-amber-600 hover:text-amber-800' : 'text-emerald-600 hover:text-emerald-700' }} transition"
-                                                        title="{{ $user->is_active ? 'Deactivate' : 'Activate' }}">
+                                                        aria-label="{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $user->name }}"
+                                                        class="{{ $user->is_active ? 'text-amber-600 hover:bg-amber-50 hover:text-amber-800' : 'text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700' }} rounded-lg p-2 transition"
+                                                        title="{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}">
                                                     @if($user->is_active)
                                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
@@ -163,7 +164,7 @@
                                             @endif
 
                                             <!-- Edit -->
-                                            <a href="{{ route('users.edit', $user) }}" class="text-stone-400 transition hover:text-brand-600" title="Edit">
+                                            <a href="{{ route('users.edit', $user) }}" aria-label="Edit {{ $user->name }}" class="rounded-lg p-2 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600" title="Edit">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                                 </svg>
@@ -177,8 +178,9 @@
                                                 <button type="button"
                                                         data-confirm-delete="delete-form-{{ $user->id }}"
                                                         data-item-name="{{ $user->name }}"
-                                                        class="text-stone-400 transition hover:text-red-600"
-                                                        title="Delete">
+                                                        aria-label="Hapus {{ $user->name }}"
+                                                        class="rounded-lg p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-600"
+                                                        title="Hapus">
                                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                                     </svg>

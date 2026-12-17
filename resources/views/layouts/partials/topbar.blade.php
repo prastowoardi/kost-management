@@ -2,7 +2,9 @@
 
     <!-- Sidebar toggle -->
     <button @click="sidebarOpen = !sidebarOpen"
-        class="rounded-xl p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-800 lg:hidden">
+        aria-label="Buka menu navigasi"
+        :aria-expanded="sidebarOpen.toString()"
+        class="rounded-xl p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:hidden">
         <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
             <path :class="{ 'hidden': sidebarOpen, 'inline-flex': !sidebarOpen }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             <path :class="{ 'hidden': !sidebarOpen, 'inline-flex': sidebarOpen }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -41,7 +43,10 @@
         }"
         x-init="fetchNotif(); setInterval(() => fetchNotif(), 30000)">
         <div class="relative">
-            <button @click="open = !open; if(open) fetchNotif()" class="relative rounded-xl p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-800 focus:outline-none">
+            <button @click="open = !open; if(open) fetchNotif()"
+                aria-label="Notifikasi"
+                :aria-expanded="open.toString()"
+                class="relative rounded-xl p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                 <template x-if="unread > 0">
                     <span class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold leading-none text-white bg-red-500 rounded-full min-w-[18px] min-h-[18px]" x-text="unread"></span>
@@ -128,12 +133,12 @@
 
             <x-slot name="content">
                 <x-dropdown-link :href="route('profile.edit')">
-                    <span class="flex items-center gap-2"> {{ __('Profile') }}</span>
+                    <span class="flex items-center gap-2">{{ __('Profil') }}</span>
                 </x-dropdown-link>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <x-dropdown-link :href="route('logout')" data-submit-closest-form>
-                        <span class="flex items-center gap-2 text-red-600"> {{ __('Log Out') }}</span>
+                        <span class="flex items-center gap-2 text-red-600">{{ __('Keluar') }}</span>
                     </x-dropdown-link>
                 </form>
             </x-slot>

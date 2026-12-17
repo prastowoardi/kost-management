@@ -21,7 +21,7 @@
                 Serrata <span class="text-brand-600">Kost</span>
             </span>
         </a>
-        <button @click="sidebarOpen = false" class="rounded-xl p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 lg:hidden">
+        <button @click="sidebarOpen = false" aria-label="Tutup menu navigasi" class="rounded-xl p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 lg:hidden">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
     </div>
@@ -78,8 +78,8 @@
         <nav class="space-y-1">
             {{-- Accordion Keuangan --}}
             <div x-data="{ openFin: {{ request()->routeIs('finances.*') || request()->routeIs('payments.*') || request()->routeIs('admin.receipt.*') ? 'true' : 'false' }} }">
-                <button @click="openFin = !openFin"
-                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition focus:outline-none {{ request()->routeIs('finances.*') || request()->routeIs('payments.*') || request()->routeIs('admin.receipt.*') ? 'bg-brand-600 text-white shadow-soft' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900' }}">
+                <button @click="openFin = !openFin" :aria-expanded="openFin.toString()"
+                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {{ request()->routeIs('finances.*') || request()->routeIs('payments.*') || request()->routeIs('admin.receipt.*') ? 'bg-brand-600 text-white shadow-soft' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900' }}">
                     <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                     <span class="flex-1 text-start">{{ __('Keuangan') }}</span>
                     <svg class="h-4 w-4 transform transition-transform duration-200" :class="{ 'rotate-180': openFin }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -128,17 +128,10 @@
 
         <p class="mt-6 px-3 pb-2 text-[11px] font-bold uppercase tracking-widest text-stone-400">Lainnya</p>
         <nav class="space-y-1">
-            <x-sidebar-link :href="route('admin.logs')" :active="request()->routeIs('admin.logs')">
-                <x-slot name="icon">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M9 8h6M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                </x-slot>
-                {{ __('Logs') }}
-            </x-sidebar-link>
-
             {{-- Accordion Broadcast --}}
             <div x-data="{ openBroadcast: {{ request()->routeIs('broadcast.*') ? 'true' : 'false' }} }">
-                <button @click="openBroadcast = !openBroadcast"
-                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition focus:outline-none {{ request()->routeIs('broadcast.*') ? 'bg-brand-600 text-white shadow-soft' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900' }}">
+                <button @click="openBroadcast = !openBroadcast" :aria-expanded="openBroadcast.toString()"
+                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {{ request()->routeIs('broadcast.*') ? 'bg-brand-600 text-white shadow-soft' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900' }}">
                     <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.01 1.176L4.01 15.7a1.76 1.76 0 01-1.22-.55H2a2 2 0 01-2-2V10.82a2 2 0 012-2h.79a1.76 1.76 0 011.22-.55L7.99 3.66A1.76 1.76 0 0111 4.88zm8.27 6.88a6 6 0 010-5.53m3.53 9.8a10 10 0 010-14.3"/></svg>
                     <span class="flex-1 text-start">{{ __('Broadcast') }}</span>
                     <svg class="h-4 w-4 transform transition-transform duration-200" :class="{ 'rotate-180': openBroadcast }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -161,6 +154,13 @@
             </div>
 
             @if(auth()->user()->isAdmin())
+                <x-sidebar-link :href="route('admin.logs')" :active="request()->routeIs('admin.logs')">
+                    <x-slot name="icon">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M9 8h6M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    </x-slot>
+                    {{ __('Log Aktivitas') }}
+                </x-sidebar-link>
+
                 <x-sidebar-link :href="route('users.index')" :active="request()->routeIs('users.*')">
                     <x-slot name="icon">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>

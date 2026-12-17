@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\MediaUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Storage;
 
 class Finance extends Model
 {
@@ -77,28 +77,6 @@ class Finance extends Model
      */
     public function getReceiptUrlAttribute(): ?string
     {
-        $path = $this->receipt_path;
-        if (! $path) {
-            return null;
-        }
-
-        $defaultDisk = config('filesystems.default', 'public');
-
-        // Jika default disk diatur ke s3 / Cloudflare R2:
-        if ($defaultDisk === 's3') {
-            return Storage::disk('s3')->url($path);
-        }
-
-        // Cek disk public lokal terlebih dahulu:
-        if (Storage::disk('public')->exists($path)) {
-            return Storage::disk('public')->url($path);
-        }
-
-        // Jika tidak ada di lokal public tapi S3 dikonfigurasi, arahkan ke URL S3/R2
-        if (filled(config('filesystems.disks.s3.bucket')) && filled(config('filesystems.disks.s3.key'))) {
-            return Storage::disk('s3')->url($path);
-        }
-
-        return Storage::url($path);
+        return MediaUrl::resolve($this->receipt_path);
     }
 }

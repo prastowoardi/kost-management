@@ -52,7 +52,7 @@
                             <h4 class="section-title mb-3">Informasi Penghuni</h4>
                             <div class="flex items-start gap-4">
                                 @if($payment->tenant->photo)
-                                <img src="{{ Storage::url($payment->tenant->photo) }}"
+                                <img src="{{ $payment->tenant->photo_url }}"
                                         class="h-16 w-16 rounded-full object-cover ring-4 ring-brand-50"
                                         alt="{{ $payment->tenant->name }}">
                                 @else

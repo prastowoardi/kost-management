@@ -13,23 +13,11 @@
 
     <div class="pt-4 sm:pt-5 pb-8 sm:pb-10">
         <div class="page-container">
-            @if(session('success'))
-            <div class="alert-success mb-4">
-                {{ session('success') }}
-            </div>
-            @endif
-
-            @if(session('error'))
-            <div class="alert-error mb-4">
-                {{ session('error') }}
-            </div>
-            @endif
-
             <form method="GET" action="{{ route('rooms.index') }}" class="mb-6">
                 <x-filter-panel reset="{{ route('rooms.index') }}">
                     <x-filter-input name="search" label="Cari Kamar" placeholder="No kamar..." />
                     <x-filter-select name="type" label="Tipe" :options="['singlenoac' => 'Single No AC', 'singleac' => 'Single AC', 'shared' => 'Shared Room']" />
-                    <x-filter-select name="status" label="Status" :options="['available' => 'Available', 'occupied' => 'Occupied', 'maintenance' => 'Maintenance']" />
+                    <x-filter-select name="status" label="Status" :options="['available' => 'Tersedia', 'occupied' => 'Terisi', 'maintenance' => 'Perbaikan']" />
                     <x-filter-input name="price_min" label="Harga Min" placeholder="Rp 0" />
                     <x-filter-input name="price_max" label="Harga Max" placeholder="Rp 999.999" />
                 </x-filter-panel>
@@ -82,10 +70,13 @@
                                         {{ $room->capacity }} orang
                                     </td>
                                     <td>
+                                        @php
+                                            $roomStatusLabels = ['available' => 'Tersedia', 'occupied' => 'Terisi', 'maintenance' => 'Perbaikan'];
+                                        @endphp
                                         <span class="@if($room->status == 'available') badge-success
                                             @elseif($room->status == 'occupied') badge bg-sky-50 text-sky-700 ring-1 ring-sky-200/70
                                             @else badge-warning @endif">
-                                            {{ ucfirst($room->status) }}
+                                            {{ $roomStatusLabels[$room->status] ?? ucfirst($room->status) }}
                                         </span>
                                     </td>
                                     <td>
@@ -97,17 +88,17 @@
                                     </td>
                                     <td>
                                         <div class="flex items-center gap-1">
-                                            <a href="{{ route('rooms.show', $room) }}" class="p-1.5 text-stone-400 transition hover:text-brand-600" title="Detail Kamar">
+                                            <a href="{{ route('rooms.show', $room) }}" aria-label="Detail kamar {{ $room->room_number }}" class="rounded-lg p-2 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600" title="Detail Kamar">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                             </a>
-                                            <a href="{{ route('rooms.edit', $room) }}" class="p-1.5 text-stone-400 transition hover:text-brand-600" title="Edit Kamar">
+                                            <a href="{{ route('rooms.edit', $room) }}" aria-label="Edit kamar {{ $room->room_number }}" class="rounded-lg p-2 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600" title="Edit Kamar">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                             </a>
                                             <form id="delete-room-{{ $room->id }}" action="{{ route('rooms.destroy', $room) }}" method="POST" class="inline">
                                                 @csrf
                                                 @method('DELETE')
                                             </form>
-                                            <button data-confirm-delete="delete-room-{{ $room->id }}" data-item-name="Kamar {{ $room->room_number }}" class="p-1.5 text-stone-400 transition hover:text-red-600" title="Hapus Kamar">
+                                            <button data-confirm-delete="delete-room-{{ $room->id }}" data-item-name="Kamar {{ $room->room_number }}" aria-label="Hapus kamar {{ $room->room_number }}" class="rounded-lg p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-600" title="Hapus Kamar">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                             </button>
                                         </div>

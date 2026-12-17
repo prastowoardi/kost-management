@@ -8,7 +8,7 @@
                     <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
                 </div>
                 <h1 class="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
-                    Registration <span class="text-brand-600">Form</span>
+                    Formulir <span class="text-brand-600">Pendaftaran</span>
                 </h1>
                 <p class="mt-3 text-sm text-stone-500 sm:text-base">
                     Silahkan isi data diri Anda dengan lengkap untuk registrasi di Serrata Kost.
@@ -25,11 +25,22 @@
                     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <div>
                             <label class="form-label">Pilih Kamar</label>
-                            <select name="room_id" required class="mt-1.5 block w-full cursor-pointer">
+                            @php
+                                $roomTypeNames = [
+                                    'singlenoac' => 'Single No AC',
+                                    'singleac' => 'Single AC',
+                                    'shared' => 'Shared Room',
+                                ];
+                            @endphp
+                            <select name="room_id" id="room_select" required class="mt-1.5 block w-full cursor-pointer">
                                 <option value="">-- Pilih Kamar Tersedia --</option>
                                 @foreach($availableRooms as $room)
-                                <option value="{{ $room->id }}" {{ old('room_id') == $room->id ? 'selected' : '' }}>
-                                    Kamar {{ $room->room_number }}
+                                @php $typeLabel = $roomTypeNames[$room->type] ?? ucfirst($room->type); @endphp
+                                <option value="{{ $room->id }}"
+                                    data-price="Rp {{ number_format($room->price, 0, ',', '.') }}"
+                                    data-room-label="Kamar {{ $room->room_number }} ({{ $typeLabel }})"
+                                    {{ old('room_id') == $room->id ? 'selected' : '' }}>
+                                    Kamar {{ $room->room_number }} — {{ $typeLabel }} (Rp {{ number_format($room->price, 0, ',', '.') }}/bln)
                                 </option>
                                 @endforeach
                             </select>
@@ -116,8 +127,9 @@
                         </div>
 
                         <div class="md:col-span-2">
-                            <label class="form-label">Upload Foto KTP <span class="font-bold text-brand-600">(Wajib)</span></label>
-                            <input type="file" name="photo" accept="image/*" required
+                            <label for="photo_input" class="form-label">Upload Foto KTP <span class="font-bold text-brand-600">(Wajib)</span></label>
+                            <img id="photo_preview" src="#" alt="Preview Foto KTP" class="mt-2 hidden max-h-48 rounded-xl border border-stone-200 object-cover shadow-sm">
+                            <input type="file" name="photo" id="photo_input" accept="image/*" required
                                 class="mt-1.5 block w-full text-sm text-stone-500 file:mr-4 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
                             @error('photo')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -126,10 +138,16 @@
                     </div>
 
                     <div class="mt-8 rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/80 to-white p-5 sm:p-6">
-                        <h3 class="mb-5 flex items-center gap-2 text-base font-extrabold text-stone-900">
-                            <svg class="h-5 w-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h2m-2 4h10a2 2 0 002-2V8a2 2 0 00-2-2H7a2 2 0 00-2 2v9a2 2 0 002 2z"></path></svg>
-                            Metode Pembayaran
-                        </h3>
+                        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="flex items-center gap-2 text-base font-extrabold text-stone-900">
+                                <svg class="h-5 w-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h2m-2 4h10a2 2 0 002-2V8a2 2 0 00-2-2H7a2 2 0 00-2 2v9a2 2 0 002 2z"></path></svg>
+                                Metode Pembayaran
+                            </h3>
+                            <div id="selected-room-summary" class="hidden rounded-xl border border-brand-200 bg-white px-3.5 py-2 text-right shadow-sm">
+                                <p id="selected-room-label" class="text-[11px] font-semibold text-stone-500"></p>
+                                <p id="selected-room-price" class="tabular text-sm font-extrabold text-brand-700"></p>
+                            </div>
+                        </div>
 
                         <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-stone-200 bg-white p-3.5 shadow-sm transition hover:border-brand-300 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/50 has-[:checked]:ring-1 has-[:checked]:ring-brand-500">
@@ -148,7 +166,7 @@
                                 <div class="rounded-2xl border border-stone-100 bg-white p-5 shadow-soft">
                                     <div class="mb-4 flex items-center justify-between gap-3">
                                         <p class="text-xs font-bold text-stone-800">Bank Mandiri</p>
-                                        <img src="https://upload.wikimedia.org/wikipedia/id/thumb/f/fa/Bank_Mandiri_logo.svg/1200px-Bank_Mandiri_logo.svg.png" class="h-5">
+                                        <img src="https://upload.wikimedia.org/wikipedia/id/thumb/f/fa/Bank_Mandiri_logo.svg/1200px-Bank_Mandiri_logo.svg.png" alt="Logo Bank Mandiri" onerror="this.classList.add('hidden')" class="h-5">
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <p id="acc_mandiri" class="tabular text-lg font-black text-brand-600 leading-none">1360014406059</p>
@@ -163,7 +181,7 @@
                                 <div class="rounded-2xl border border-stone-100 bg-white p-5 shadow-soft">
                                     <div class="mb-4 flex items-center justify-between gap-3">
                                         <p class="text-xs font-bold text-stone-800">Bank Jago</p>
-                                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c0/Logo-jago.svg" class="h-5">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c0/Logo-jago.svg" alt="Logo Bank Jago" onerror="this.classList.add('hidden')" class="h-5">
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <p id="acc_jago" class="tabular text-lg font-black text-orange-500 leading-none">108528656318</p>
@@ -177,7 +195,8 @@
                             </div>
 
                             <div class="mt-1">
-                                <label class="block text-xs font-bold uppercase tracking-wide text-brand-700">Unggah Bukti Transfer</label>
+                                <label for="receipt_input" class="block text-xs font-bold uppercase tracking-wide text-brand-700">Unggah Bukti Transfer</label>
+                                <img id="receipt_preview" src="#" alt="Preview Bukti Transfer" class="mt-2 hidden max-h-48 rounded-xl border border-stone-200 object-cover shadow-sm">
                                 <input type="file" name="receipt_file" id="receipt_input" accept="image/*"
                                     class="mt-2 block w-full text-sm text-stone-500 file:mr-4 file:rounded-lg file:border-0 file:bg-brand-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-50">
                             </div>

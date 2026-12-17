@@ -17,7 +17,11 @@ class BroadcastController extends Controller
 
     public function index()
     {
-        return view('broadcast.index');
+        $activeRecipientsCount = Tenant::whereNotNull('phone')
+            ->where('status', 'active')
+            ->count();
+
+        return view('broadcast.index', compact('activeRecipientsCount'));
     }
 
     public function send(Request $request)

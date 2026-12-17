@@ -9,7 +9,7 @@
         <div class="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
             <div class="card">
                 <div class="card-body">
-                    <form action="{{ route('tenants.store') }}" method="POST" enctype="multipart/form-data">
+                    <form action="{{ route('tenants.store') }}" method="POST" enctype="multipart/form-data" data-disable-on-submit="Menyimpan...">
                         @csrf
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">

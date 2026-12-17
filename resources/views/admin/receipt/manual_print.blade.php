@@ -157,7 +157,10 @@
                 <button type="button" data-download-pdf class="btn btn-pdf">📄 PDF</button>
                 <button type="button" data-download-image class="btn btn-image">🖼️ Image</button>
             </div>
-            <a href="{{ route('admin.receipt.create') }}" style="color: #0d9488; text-decoration: none; font-size: 13px; font-weight: 600;">← Buat Baru</a>
+            <div style="display: flex; gap: 16px;">
+                <a href="{{ route('admin.receipt.create') }}" style="color: #0d9488; text-decoration: none; font-size: 13px; font-weight: 600;">← Buat Baru</a>
+                <a href="{{ route('admin.receipt.history') }}" style="color: #475569; text-decoration: none; font-size: 13px; font-weight: 600;">History Kwitansi</a>
+            </div>
         </div>
     @endif
 
