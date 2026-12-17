@@ -29,8 +29,9 @@ Route::get('/', function () {
     }
 
     $sisaKamar = Room::where('status', 'available')->count();
+    $hargaMulai = Room::where('status', 'available')->min('price') ?? Room::min('price');
 
-    return view('welcome', compact('sisaKamar'));
+    return view('welcome', compact('sisaKamar', 'hargaMulai'));
 });
 
 // Obsolete: some browsers auto-request /favicon.ico; serve the brand mark as PNG.

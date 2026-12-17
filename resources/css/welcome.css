@@ -111,6 +111,11 @@ section[id] {
 }
 
 @media (prefers-color-scheme: dark) {
+    .gradient-text {
+        background: linear-gradient(90deg, #f472b6, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
     #logo-text,
     #menu-text {
         color: #fff;

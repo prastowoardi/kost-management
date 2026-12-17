@@ -9,15 +9,20 @@
         <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('serrata.png') }}">
 
         <title>Serrata Kost - Chill & Comfort Living</title>
+        <meta name="description" content="Serrata Kost menyediakan hunian khusus putri di Sleman, Yogyakarta dengan WiFi kencang, kamar mandi dalam, dan dapur umum.">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Serrata Kost - Chill & Comfort Living">
+        <meta property="og:description" content="Hunian kost khusus putri yang nyaman di Sleman, Yogyakarta. Tinggal bawa koper!">
+        <meta property="og:image" content="{{ asset('serrata.png') }}">
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
 
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @vite(['resources/css/app.css', 'resources/css/welcome.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="bg-[#f8fafc] dark:bg-[#0f172a] text-[#1e293b] antialiased">
+    <body class="bg-[#f8fafc] dark:bg-[#0f172a] text-[#1e293b] dark:text-slate-100 antialiased">
 
         <nav id="navbar" class="fixed top-0 inset-x-0 z-50 px-4 py-4">
             <div id="navbar-bg" class="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-2xl">
@@ -82,15 +87,27 @@
                     @endif
                 </div>
 
-                <h1 class="text-5xl lg:text-7xl font-extrabold mb-8 tracking-tight dark:text-white">
+                <h1 class="text-4xl sm:text-5xl lg:text-7xl font-extrabold mb-6 sm:mb-8 tracking-tight dark:text-white">
                     Nge-kost serasa <br><span class="gradient-text">di rumah sendiri.</span>
                 </h1>
-                <p class="text-lg text-slate-500 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed mb-10">
+                <p class="text-base sm:text-lg text-slate-500 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed {{ !empty($hargaMulai) ? 'mb-6' : 'mb-10' }}">
                     Serrata Kost menyediakan hunian khusus putri dengan lingkungan yang nyaman. Gak perlu ribet, tinggal bawa koper. Cocok untuk mahasiswi dan karyawati yang mencari ketenangan di Sleman.
                 </p>
+
+                @if (!empty($hargaMulai))
+                    <div class="mb-8">
+                        <span class="inline-flex items-center gap-2 rounded-full border border-slate-200/80 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 px-4 py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-sm">
+                            <span>Harga mulai</span>
+                            <span class="font-extrabold text-pink-600 dark:text-pink-400">Rp {{ number_format($hargaMulai, 0, ',', '.') }}/bulan</span>
+                        </span>
+                    </div>
+                @endif
                 
                 <div class="flex flex-col sm:flex-row justify-center gap-4">
-                    <a href="https://wa.me/6285111203521" class="flex items-center justify-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:bg-[#128C7E] transition">
+                    <a href="https://wa.me/6285111203521?text=Halo%20admin%20Serrata%20Kost%2C%20saya%20ingin%20tanya%20info%20kamar%20yang%20tersedia."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="flex items-center justify-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:bg-[#128C7E] transition">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
                         </svg>
@@ -112,7 +129,9 @@
                     <img src="https://i.ibb.co.com/4ZkhL9Zr/Whats-App-Image-2026-03-10-at-21-57-52.jpg" 
                         class="absolute inset-0 w-full h-full object-cover z-0" alt="Kamar Utama">
 
-                    <div class="absolute inset-0 z-20 cursor-pointer spotlight" 
+                    <button type="button"
+                        aria-label="Putar video Room Tour Serrata Kost"
+                        class="absolute inset-0 z-20 h-full w-full cursor-pointer text-left spotlight focus:outline-none focus-visible:ring-4 focus-visible:ring-pink-400"
                         data-media="video"
                         data-src="https://res.cloudinary.com/ddasccdw0/video/upload/v1773239074/WhatsApp_Video_2026-03-10_at_21.57.49_smlxnj.mp4"
                         data-autoplay="true"
@@ -122,7 +141,7 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-6 md:p-8 flex flex-col justify-end text-white">
                             <div class="absolute inset-0 flex items-center justify-center">
                                 <div class="w-16 h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 hover:scale-110 transition-transform">
-                                    <svg class="h-7 w-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <svg class="h-7 w-7 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                         <path d="M8 5v14l11-7z"></path>
                                     </svg>
                                 </div>
@@ -130,13 +149,20 @@
                             <h3 class="text-xl md:text-2xl font-bold">Room Tour</h3>
                             <p class="text-white/80 text-sm">Klik untuk putar video</p>
                         </div>
-                    </div>
+                    </button>
 
                     <div class="absolute top-6 right-6 z-30 bg-white/90 backdrop-blur px-4 py-2 rounded-full shadow-sm">
-                        <span class="text-xs font-bold text-pink-600">✨ Female Only</span>
+                        <span class="text-xs font-bold text-pink-600">Female Only</span>
                     </div>
 
-                    <a class="spotlight hidden" data-src="https://i.ibb.co.com/4ZkhL9Zr/Whats-App-Image-2026-03-10-at-21-57-52.jpg" data-title="Tampak Depan"></a>
+                    <a class="spotlight absolute bottom-6 right-6 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-slate-800 shadow-sm backdrop-blur transition hover:bg-white cursor-pointer"
+                        data-src="https://i.ibb.co.com/4ZkhL9Zr/Whats-App-Image-2026-03-10-at-21-57-52.jpg"
+                        data-title="Tampak Depan">
+                        <svg class="h-3.5 w-3.5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>Lihat 4 Foto</span>
+                    </a>
                     <a class="spotlight hidden" data-src="https://i.ibb.co.com/QFGbzM3M/Whats-App-Image-2026-03-10-at-21-57-51.jpg" data-title="Teras"></a>
                     <a class="spotlight hidden" data-src="https://i.ibb.co.com/JwyyvbGV/Whats-App-Image-2026-03-10-at-21-57-49.jpg" data-title="Kamar"></a>
                     <a class="spotlight hidden" data-src="https://i.ibb.co.com/84Kc6X01/Whats-App-Image-2026-03-10-at-21-57-50.jpg" data-title="Kamar Mandi"></a>
@@ -213,13 +239,13 @@
                                 </div>
                             </div>
                             <div class="mt-10">
-                                <a href="https://maps.app.goo.gl/ZJRMvGcMhDHTWjKD9" target="_blank" class="flex items-center justify-center gap-2 bg-[#7c3aed] text-white px-8 py-4 rounded-2xl font-bold shadow-lg shadow-purple-500/20 hover:scale-105 transition">
+                                <a href="https://maps.app.goo.gl/ZJRMvGcMhDHTWjKD9" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 bg-[#7c3aed] text-white px-8 py-4 rounded-2xl font-bold shadow-lg shadow-purple-500/20 hover:scale-105 transition">
                                     Buka Google Maps
                                 </a>
                             </div>
                         </div>
                         <div class="h-[350px] rounded-[2rem] overflow-hidden border-4 border-white dark:border-slate-700 shadow-2xl">
-                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4798.201965471629!2d110.36458057580212!3d-7.695685992321693!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a5f360b5344b7%3A0xc4e4bfed6fa3cbb!2sSerrata%20Kost!5e1!3m2!1sid!2ssg!4v1768378344472!5m2!1sid!2ssg" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            <iframe title="Lokasi Serrata Kost di Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4798.201965471629!2d110.36458057580212!3d-7.695685992321693!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a5f360b5344b7%3A0xc4e4bfed6fa3cbb!2sSerrata%20Kost!5e1!3m2!1sid!2ssg!4v1768378344472!5m2!1sid!2ssg" class="h-full w-full" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                         </div>
                     </div>
                 </div>
@@ -227,13 +253,9 @@
         </main>
 
         <footer class="py-12 text-center text-slate-400 text-sm">
-            <div class="mb-4 flex justify-center gap-6">
-                {{-- <a href="#" class="hover:text-pink-500 transition">Instagram</a>
-                <a href="#" class="hover:text-pink-500 transition">TikTok</a> --}}
-            </div>
             <p>© 2026 Serrata Kost Sleman. Chill & Comfort Living.</p>
             
-            <a href="{{ route('login') }}" class="mt-4 block opacity-10 hover:opacity-100 transition-opacity duration-300 text-[10px]">
+            <a href="{{ route('login') }}" class="mt-4 inline-block opacity-30 hover:opacity-100 transition-opacity duration-300 text-xs">
                 System Access
             </a>
         </footer>
