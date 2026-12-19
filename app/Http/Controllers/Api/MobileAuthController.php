@@ -158,6 +158,14 @@ class MobileAuthController extends Controller
             'password' => Hash::make($request->new_password),
         ]);
 
+        // Cabut token Sanctum lama selain token sesi yang sedang dipakai
+        $currentTokenId = $user->currentAccessToken()?->id;
+        $tokenQuery = $user->tokens();
+        if ($currentTokenId) {
+            $tokenQuery->where('id', '!=', $currentTokenId);
+        }
+        $tokenQuery->delete();
+
         LogHelper::log('CHANGE_PASSWORD', 'Berhasil ganti password');
 
         return response()->json([

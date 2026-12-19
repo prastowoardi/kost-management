@@ -40,8 +40,9 @@ class StorageSettingController extends Controller
             's3' => count($files['s3']),
         ];
 
-        $otherDisk = $currentDisk === 's3' ? 'public' : 's3';
-        $activeSet = array_flip($files[$currentDisk]);
+        $activeDisk = array_key_exists($currentDisk, $files) ? $currentDisk : 'public';
+        $otherDisk = $activeDisk === 's3' ? 'public' : 's3';
+        $activeSet = array_flip($files[$activeDisk]);
         $missing = array_values(array_filter(
             $files[$otherDisk],
             fn (string $file) => ! isset($activeSet[$file])

@@ -30,7 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/payments/upload', [MobilePaymentController::class, 'uploadProof']);
     Route::get('/tenant/payments/{id}', [MobilePaymentController::class, 'show']);
 
-    Route::post('/log/client', [ClientLogController::class, 'store']);
+    Route::post('/log/client', [ClientLogController::class, 'store'])->middleware('throttle:20,1');
 
     Route::get('/complaints', [MobileComplaintController::class, 'index']);
     Route::post('/complaints', [MobileComplaintController::class, 'store']);
@@ -75,12 +75,12 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 });
 
-Route::get('/admin/tenants/{uuid}/photo', [AdminTenantController::class, 'photo']);
-
 Route::middleware(['auth:sanctum', 'role:admin,staff'])
     ->prefix('admin')
     ->as('admin.')
     ->group(function () {
+
+        Route::get('/tenants/{uuid}/photo', [AdminTenantController::class, 'photo']);
 
         Route::get('/stats', [StatsController::class, 'index']);
         Route::post('/send-reminder', [StatsController::class, 'sendReminder']);

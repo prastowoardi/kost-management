@@ -49,6 +49,8 @@ class AdminRoomController extends Controller
 
     public function store(Request $request)
     {
+        $imagePaths = [];
+
         try {
             $validated = $request->validate([
                 'room_number' => 'required|unique:rooms,room_number',
@@ -66,7 +68,6 @@ class AdminRoomController extends Controller
             ]);
 
             $uploadedFiles = $request->file('new_images', $request->file('images', []));
-            $imagePaths = [];
             foreach ($uploadedFiles as $image) {
                 $imagePaths[] = $image->store('rooms');
             }
@@ -97,6 +98,10 @@ class AdminRoomController extends Controller
                 'errors' => $e->errors(),
             ], 422);
         } catch (Throwable $e) {
+            foreach ($imagePaths as $storedPath) {
+                Storage::delete($storedPath);
+            }
+
             LogHelper::logError('CREATE_ROOM_API_FAILED', 'Gagal menambah kamar via API', $e);
 
             return response()->json([
@@ -108,6 +113,9 @@ class AdminRoomController extends Controller
 
     public function update(Request $request, $uuid)
     {
+        $newlyUploaded = [];
+        $imagesToDelete = [];
+
         try {
             $room = Room::where(is_numeric($uuid) ? 'id' : 'uuid', $uuid)->firstOrFail();
 
@@ -133,15 +141,12 @@ class AdminRoomController extends Controller
             $oldImages = $this->normalizeImages($room->images);
 
             if ($request->hasFile('images')) {
-                foreach ($oldImages as $oldImage) {
-                    if (Storage::exists($oldImage)) {
-                        Storage::delete($oldImage);
-                    }
-                }
-
+                $imagesToDelete = $oldImages;
                 $newImages = [];
                 foreach ($request->file('images') as $image) {
-                    $newImages[] = $image->store('rooms');
+                    $path = $image->store('rooms');
+                    $newImages[] = $path;
+                    $newlyUploaded[] = $path;
                 }
                 $validated['images'] = $newImages;
             } elseif ($request->boolean('sync_images') || $request->has('keep_images') || $request->hasFile('new_images')) {
@@ -156,16 +161,13 @@ class AdminRoomController extends Controller
                     ], 422);
                 }
 
-                $deletedImages = array_diff($oldImages, $keepImages);
-                foreach ($deletedImages as $deletedImage) {
-                    if (Storage::exists($deletedImage)) {
-                        Storage::delete($deletedImage);
-                    }
-                }
+                $imagesToDelete = array_diff($oldImages, $keepImages);
 
                 $finalImages = $keepImages;
                 foreach ($newFiles as $image) {
-                    $finalImages[] = $image->store('rooms');
+                    $path = $image->store('rooms');
+                    $finalImages[] = $path;
+                    $newlyUploaded[] = $path;
                 }
                 $validated['images'] = $finalImages;
             }
@@ -184,6 +186,12 @@ class AdminRoomController extends Controller
             if ($request->has('facilities') || $request->boolean('sync_facilities')) {
                 $facilityIds = $this->resolveFacilityIds($request->input('facilities', []));
                 $room->facilities()->sync($facilityIds);
+            }
+
+            foreach ($imagesToDelete as $deletedImage) {
+                if (Storage::exists($deletedImage)) {
+                    Storage::delete($deletedImage);
+                }
             }
 
             $after = $room->fresh()->toArray();
@@ -212,6 +220,10 @@ class AdminRoomController extends Controller
                 'errors' => $e->errors(),
             ], 422);
         } catch (Throwable $e) {
+            foreach ($newlyUploaded as $storedPath) {
+                Storage::delete($storedPath);
+            }
+
             LogHelper::logError('UPDATE_ROOM_API_FAILED', 'Gagal update kamar', $e);
 
             return response()->json([
@@ -244,6 +256,11 @@ class AdminRoomController extends Controller
                 'message' => 'Status kamar berhasil diupdate!',
                 'data' => $room->fresh(),
             ]);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Kamar tidak ditemukan',
+            ], 404);
         } catch (ValidationException $e) {
             return response()->json([
                 'status' => 'error',
@@ -272,12 +289,6 @@ class AdminRoomController extends Controller
                     'status' => 'error',
                     'message' => 'Tidak dapat menghapus kamar yang masih ditempati',
                 ], 422);
-            }
-
-            foreach ($this->normalizeImages($room->images) as $image) {
-                if (Storage::exists($image)) {
-                    Storage::delete($image);
-                }
             }
 
             $deletedData = $room->toArray();

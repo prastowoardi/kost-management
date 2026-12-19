@@ -11,6 +11,7 @@ use App\Services\PaymentService;
 use App\Services\PushNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -29,7 +30,7 @@ class AdminPaymentController extends Controller
             'tenant_id' => 'required|string',
             'payment_date' => 'required|date',
             'period_month' => 'required|date',
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|min:1',
             'late_fee' => 'nullable|numeric|min:0',
             'payment_method' => 'required|in:cash,transfer,e-wallet',
             'notes' => 'nullable|string',
@@ -44,12 +45,13 @@ class AdminPaymentController extends Controller
             ], 422);
         }
 
+        $receiptPath = null;
+        $proofPath = null;
+
         try {
             $validated = $validator->validated();
             $tenant = Tenant::with('room')->where(is_numeric($validated['tenant_id']) ? 'id' : 'uuid', $validated['tenant_id'])->firstOrFail();
 
-            $receiptPath = null;
-            $proofPath = null;
             if ($request->hasFile('receipt_file')) {
                 $receiptPath = $request->file('receipt_file')->store('receipts');
             }
@@ -59,22 +61,26 @@ class AdminPaymentController extends Controller
 
             unset($validated['receipt_file'], $validated['proof_of_payment']);
 
-            $payment = $this->paymentService->createInstallmentPayment($tenant, $validated);
+            $payment = DB::transaction(function () use ($tenant, $validated, $receiptPath, $proofPath) {
+                $payment = $this->paymentService->createInstallmentPayment($tenant, $validated);
 
-            $updates = [];
-            if ($receiptPath) {
-                $updates['receipt_file'] = $receiptPath;
-            }
-            if ($proofPath) {
-                $updates['proof_of_payment'] = $proofPath;
-            }
-            if (! empty($updates)) {
-                $payment->update($updates);
-            }
+                $updates = [];
+                if ($receiptPath) {
+                    $updates['receipt_file'] = $receiptPath;
+                }
+                if ($proofPath) {
+                    $updates['proof_of_payment'] = $proofPath;
+                }
+                if (! empty($updates)) {
+                    $payment->update($updates);
+                }
 
-            $payment->load(['tenant.user', 'room']);
+                $payment->load(['tenant.user', 'room']);
 
-            $this->paymentService->createFinanceRecord($payment);
+                $this->paymentService->createFinanceRecord($payment);
+
+                return $payment;
+            });
 
             $tenantUser = $tenant->user;
             if ($tenantUser && $tenantUser->expo_push_token) {
@@ -83,6 +89,7 @@ class AdminPaymentController extends Controller
                     $tenant->name,
                     $payment->invoice_number,
                     $payment->total,
+                    $payment->uuid ?: $payment->id,
                 );
                 \Illuminate\Support\Facades\Log::info('NOTIF: send result', ['success' => $sent ? 'yes' : 'no']);
             } else {
@@ -125,6 +132,10 @@ class AdminPaymentController extends Controller
                 ],
             ]);
         } catch (ValidationException $e) {
+            foreach (array_filter([$receiptPath, $proofPath]) as $storedPath) {
+                Storage::delete($storedPath);
+            }
+
             LogHelper::logError(
                 'CREATE_PAYMENT_API_FAILED',
                 'Validasi gagal saat catat pembayaran: '.collect($e->errors())->flatten()->first(),
@@ -137,6 +148,10 @@ class AdminPaymentController extends Controller
                 'errors' => $e->errors(),
             ], 422);
         } catch (Throwable $e) {
+            foreach (array_filter([$receiptPath, $proofPath]) as $storedPath) {
+                Storage::delete($storedPath);
+            }
+
             LogHelper::logError('CREATE_PAYMENT_API_FAILED', 'Gagal catat pembayaran', $e);
 
             return response()->json([

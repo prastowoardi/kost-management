@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Complaint;
 use App\Models\ComplaintImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class MobileComplaintController extends Controller
@@ -53,27 +55,34 @@ class MobileComplaintController extends Controller
             'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
+        $storedPaths = [];
+
         try {
-            $complaint = new Complaint;
-            $complaint->tenant_id = $tenant->id;
-            $complaint->room_id = $tenant->room_id;
-            $complaint->title = $validated['title'];
-            $complaint->description = $validated['description'];
-            $complaint->category = $validated['category'] ?? 'other';
-            $complaint->priority = $validated['priority'] ?? 'medium';
-            $complaint->status = 'open';
-            $complaint->save();
+            $complaint = DB::transaction(function () use ($request, $tenant, $validated, &$storedPaths) {
+                $complaint = new Complaint;
+                $complaint->tenant_id = $tenant->id;
+                $complaint->room_id = $tenant->room_id;
+                $complaint->title = $validated['title'];
+                $complaint->description = $validated['description'];
+                $complaint->category = $validated['category'] ?? 'other';
+                $complaint->priority = $validated['priority'] ?? 'medium';
+                $complaint->status = 'open';
+                $complaint->save();
 
-            if ($request->hasFile('images')) {
-                foreach ($request->file('images') as $file) {
-                    $path = $file->store('complaints');
+                if ($request->hasFile('images')) {
+                    foreach ($request->file('images') as $file) {
+                        $path = $file->store('complaints');
+                        $storedPaths[] = $path;
 
-                    $img = new ComplaintImage;
-                    $img->complaint_id = $complaint->id;
-                    $img->image_path = $path;
-                    $img->save();
+                        $img = new ComplaintImage;
+                        $img->complaint_id = $complaint->id;
+                        $img->image_path = $path;
+                        $img->save();
+                    }
                 }
-            }
+
+                return $complaint;
+            });
 
             LogHelper::log('CREATE_COMPLAINT_MOBILE', "Membuat laporan: {$complaint->title}", $complaint);
 
@@ -83,6 +92,10 @@ class MobileComplaintController extends Controller
                 'uuid' => $complaint->uuid,
             ]);
         } catch (Throwable $e) {
+            foreach ($storedPaths as $storedPath) {
+                Storage::delete($storedPath);
+            }
+
             LogHelper::logError(
                 'CREATE_COMPLAINT_FAILED',
                 'Gagal membuat laporan',

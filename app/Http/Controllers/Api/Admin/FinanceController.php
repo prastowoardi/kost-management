@@ -50,16 +50,7 @@ class FinanceController extends Controller
             return $item;
         });
 
-        $summaryQuery = Finance::query();
-        if ($request->filled('start_date')) {
-            $summaryQuery->whereDate('transaction_date', '>=', $request->start_date);
-        }
-        if ($request->filled('end_date')) {
-            $summaryQuery->whereDate('transaction_date', '<=', $request->end_date);
-        }
-        if ($request->filled('category') && $request->category !== 'all') {
-            $summaryQuery->where('category', $request->category);
-        }
+        $summaryQuery = clone $query;
 
         $totalIncome = (float) (clone $summaryQuery)->where('type', 'income')->sum('amount');
         $totalExpense = (float) (clone $summaryQuery)->where('type', 'expense')->sum('amount');
@@ -100,9 +91,10 @@ class FinanceController extends Controller
             'receipt_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
+        $storedPath = null;
         if ($request->hasFile('receipt_file')) {
-            $path = $request->file('receipt_file')->store('receipts');
-            $validated['receipt_file'] = $path;
+            $storedPath = $request->file('receipt_file')->store('receipts');
+            $validated['receipt_file'] = $storedPath;
         }
 
         try {
@@ -116,6 +108,10 @@ class FinanceController extends Controller
                 'data' => $finance,
             ], 201);
         } catch (Throwable $e) {
+            if ($storedPath) {
+                \Illuminate\Support\Facades\Storage::delete($storedPath);
+            }
+
             LogHelper::logError(
                 'CREATE_FINANCE_FAILED',
                 'Gagal menyimpan transaksi dari API',
@@ -133,8 +129,13 @@ class FinanceController extends Controller
     {
         $finance = Finance::where(is_numeric($id) ? 'id' : 'uuid', $id)->firstOrFail();
 
-        $cleanAmount = preg_replace('/[^0-9]/', '', $request->amount);
-        $request->merge(['amount' => $cleanAmount]);
+        $rawAmount = is_string($request->amount) ? trim($request->amount) : $request->amount;
+        if (is_string($rawAmount) && ! is_numeric($rawAmount)) {
+            $cleanAmount = str_starts_with($rawAmount, '-')
+                ? '-'.preg_replace('/[^0-9]/', '', $rawAmount)
+                : preg_replace('/[^0-9]/', '', $rawAmount);
+            $request->merge(['amount' => $cleanAmount]);
+        }
 
         $validated = $request->validate([
             'type' => 'required|in:income,expense',
@@ -146,24 +147,28 @@ class FinanceController extends Controller
             'receipt_file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
+        $oldReceiptToDelete = null;
+        $newStoredReceipt = null;
+
         if ($request->boolean('remove_receipt') || $request->input('remove_receipt') === '1' || $request->input('remove_receipt') === 'true') {
-            if ($finance->receipt_file) {
-                \Illuminate\Support\Facades\Storage::delete($finance->receipt_file);
-            }
+            $oldReceiptToDelete = $finance->receipt_file;
             $validated['receipt_file'] = null;
         }
 
         if ($request->hasFile('receipt_file')) {
-            if ($finance->receipt_file) {
-                \Illuminate\Support\Facades\Storage::delete($finance->receipt_file);
-            }
-            $validated['receipt_file'] = $request->file('receipt_file')->store('receipts');
+            $oldReceiptToDelete = $finance->receipt_file;
+            $newStoredReceipt = $request->file('receipt_file')->store('receipts');
+            $validated['receipt_file'] = $newStoredReceipt;
         }
 
         try {
             $before = $finance->toArray();
             $finance->update($validated);
             $finance->touch();
+
+            if ($oldReceiptToDelete) {
+                \Illuminate\Support\Facades\Storage::delete($oldReceiptToDelete);
+            }
 
             LogHelper::log('UPDATE_FINANCE', 'Mengubah transaksi keuangan via API: #'.$finance->id, $finance, [
                 'before' => $before,
@@ -181,6 +186,10 @@ class FinanceController extends Controller
                 'data' => $fresh,
             ]);
         } catch (Throwable $e) {
+            if ($newStoredReceipt) {
+                \Illuminate\Support\Facades\Storage::delete($newStoredReceipt);
+            }
+
             LogHelper::logError('UPDATE_FINANCE_FAILED', "Gagal update transaksi #{$id} dari API", $e);
 
             return response()->json([
@@ -202,6 +211,8 @@ class FinanceController extends Controller
             ]);
 
             return response()->json(['message' => 'Transaksi berhasil dihapus']);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['message' => 'Transaksi tidak ditemukan'], 404);
         } catch (Throwable $e) {
             LogHelper::logError(
                 'DELETE_FINANCE_FAILED',

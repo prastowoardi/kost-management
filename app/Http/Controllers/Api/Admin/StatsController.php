@@ -57,10 +57,13 @@ class StatsController extends Controller
                     return false;
                 }
 
-                $isPaid = $tenant->payments->where('status', 'paid')
-                    ->contains(function ($payment) use ($dueDate) {
-                        return Carbon::parse($payment->period_month)->format('Y-m') === $dueDate->format('Y-m');
-                    });
+                $paidAmount = (float) $tenant->payments
+                    ->where('status', 'paid')
+                    ->filter(fn ($payment) => Carbon::parse($payment->period_month)->format('Y-m') === $dueDate->format('Y-m'))
+                    ->sum('amount');
+
+                $roomPrice = (float) ($tenant->room->price ?? 0);
+                $isPaid = $roomPrice > 0 ? $paidAmount >= $roomPrice : $paidAmount > 0;
 
                 return ! $isPaid && $tenant->days_left <= 7;
             })
@@ -162,8 +165,8 @@ class StatsController extends Controller
         ]);
 
         try {
-            $tenant = Tenant::with('room')->where('id', $request->tenant_id)
-                ->orWhere('uuid', $request->tenant_id)
+            $tenant = Tenant::with('room')
+                ->where(is_numeric($request->tenant_id) ? 'id' : 'uuid', $request->tenant_id)
                 ->firstOrFail();
 
             if (! $tenant->phone) {
@@ -226,7 +229,7 @@ class StatsController extends Controller
 
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal mengirim reminder: '.$e->getMessage(),
+                'message' => 'Gagal mengirim reminder.',
             ], 500);
         }
     }

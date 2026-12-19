@@ -58,7 +58,11 @@ class AppReleaseController extends Controller
             'min_version' => 'nullable|string|max:50',
             'force_update' => 'nullable|boolean',
             'changelog' => 'nullable|string|max:2000',
-            'apk_url' => 'nullable|url|max:1000',
+            'apk_url' => ['nullable', 'url', 'max:1000', function ($attribute, $value, $fail) {
+                if ($value && app()->environment('production') && ! str_starts_with(strtolower($value), 'https://')) {
+                    $fail('URL APK harus menggunakan protokol HTTPS di production.');
+                }
+            }],
             'apk_file' => 'nullable|file|max:102400',
         ]);
 
@@ -69,18 +73,21 @@ class AppReleaseController extends Controller
             ], 422);
         }
 
+        $apkPath = null;
+
         try {
-            $apkPath = null;
             $apkUrl = $validated['apk_url'] ?? null;
             $fileSize = null;
 
             if ($request->hasFile('apk_file')) {
                 $file = $request->file('apk_file');
                 $ext = strtolower($file->getClientOriginalExtension() ?: 'apk');
-                if ($ext !== 'apk') {
+                $mime = strtolower((string) $file->getMimeType());
+                $allowedMimes = ['application/vnd.android.package-archive', 'application/zip', 'application/java-archive', 'application/octet-stream'];
+                if ($ext !== 'apk' || ($mime !== '' && ! in_array($mime, $allowedMimes, true))) {
                     return response()->json([
                         'status' => 'error',
-                        'message' => 'File yang diunggah harus berekstensi .apk.',
+                        'message' => 'File yang diunggah harus berupa paket APK yang valid.',
                     ], 422);
                 }
 
@@ -119,6 +126,10 @@ class AppReleaseController extends Controller
                 'data' => $payload,
             ]);
         } catch (Throwable $e) {
+            if ($apkPath) {
+                Storage::delete($apkPath);
+            }
+
             LogHelper::logError('PUBLISH_APP_RELEASE_FAILED', 'Gagal mempublikasikan rilis APK', $e);
 
             return response()->json([

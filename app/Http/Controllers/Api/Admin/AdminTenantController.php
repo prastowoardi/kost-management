@@ -51,18 +51,28 @@ class AdminTenantController extends Controller
             ->where('status', 'active')
             ->get()
             ->map(function (\App\Models\Tenant $tenant) {
-                $paidMonths = $tenant->payments
-                    ->pluck('period_month')
-                    ->filter()
-                    ->map(fn ($d) => \Carbon\Carbon::parse($d)->format('Y-m'))
-                    ->unique()
+                $roomPrice = (float) ($tenant->room->price ?? 0);
+
+                // Kelompokkan total pokok ('amount') yang sudah dibayar per bulan
+                $paidByMonth = $tenant->payments
+                    ->filter(fn ($p) => ! empty($p->period_month))
+                    ->groupBy(fn ($p) => \Carbon\Carbon::parse($p->period_month)->format('Y-m'))
+                    ->map(fn ($group) => (float) $group->sum('amount'));
+
+                // Hanya anggap bulan lunas jika total pokok >= harga kamar (agar cicilan tetap bisa dicatat)
+                $paidMonths = $paidByMonth
+                    ->filter(fn ($paidAmount) => $roomPrice > 0 ? $paidAmount >= $roomPrice : $paidAmount > 0)
+                    ->keys()
                     ->values()
                     ->all();
 
-                $lastPaidDate = $tenant->payments
-                    ->pluck('period_month')
-                    ->filter()
-                    ->map(fn ($d) => \Carbon\Carbon::parse($d)->startOfMonth())
+                $remainingByPeriod = $paidByMonth
+                    ->map(fn ($paidAmount) => max(0.0, $roomPrice - $paidAmount))
+                    ->filter(fn ($remaining) => $remaining > 0)
+                    ->all();
+
+                $lastPaidDate = collect($paidMonths)
+                    ->map(fn ($ym) => \Carbon\Carbon::createFromFormat('Y-m', $ym)->startOfMonth())
                     ->max();
 
                 $lastPaidPeriod = $lastPaidDate ? $lastPaidDate->format('Y-m') : null;
@@ -76,6 +86,7 @@ class AdminTenantController extends Controller
                 }
 
                 $tenant->setAttribute('paid_periods', $paidMonths);
+                $tenant->setAttribute('remaining_by_period', $remainingByPeriod);
                 $tenant->setAttribute('last_paid_period', $lastPaidPeriod);
                 $tenant->setAttribute('next_period', $nextPeriod);
 
@@ -118,16 +129,24 @@ class AdminTenantController extends Controller
             return response()->json(['message' => $validator->errors()->first()], 422);
         }
 
-        return DB::transaction(function () use ($request) {
-            try {
-                $room = Room::where(is_numeric($request->room_id) ? 'id' : 'uuid', $request->room_id)->firstOrFail();
+        $photoPath = null;
 
-                $photoPath = null;
-                if ($request->hasFile('photo')) {
-                    $photoPath = $request->file('photo')->store('tenants', 'private');
-                }
+        try {
+            $room = Room::where(is_numeric($request->room_id) ? 'id' : 'uuid', $request->room_id)->firstOrFail();
 
-                $tenant = $this->registration->registerWithUser([
+            if ($room->status !== 'available') {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Kamar sudah terisi atau tidak tersedia.',
+                ], 422);
+            }
+
+            if ($request->hasFile('photo')) {
+                $photoPath = $request->file('photo')->store('tenants', 'private');
+            }
+
+            $tenant = DB::transaction(function () use ($request, $room, $photoPath) {
+                return $this->registration->registerWithUser([
                     'room_id' => $room->id,
                     'name' => $request->name,
                     'email' => $request->email,
@@ -140,55 +159,63 @@ class AdminTenantController extends Controller
                     'photo' => $photoPath,
                     'status' => 'active',
                 ], $request->password);
+            });
 
-                LogHelper::log(
-                    'CREATE_TENANT',
-                    "Mendaftarkan tenant: {$request->name} di Kamar ".$room->room_number,
-                    $tenant->user
-                );
+            LogHelper::log(
+                'CREATE_TENANT',
+                "Mendaftarkan tenant: {$request->name} di Kamar ".$room->room_number,
+                $tenant->user
+            );
 
-                $message = $this->whatsapp->getWelcomeMessage($tenant->name);
+            $message = $this->whatsapp->getWelcomeMessage($tenant->name);
 
-                $cleanPhone = preg_replace('/[^0-9]/', '', (string) $tenant->phone);
-                $waPhone = str_starts_with($cleanPhone, '0') ? '62'.substr($cleanPhone, 1) : $cleanPhone;
-                $waUrl = 'https://wa.me/'.$waPhone.'?text='.urlencode($message);
+            $cleanPhone = preg_replace('/[^0-9]/', '', (string) $tenant->phone);
+            $waPhone = str_starts_with($cleanPhone, '0') ? '62'.substr($cleanPhone, 1) : $cleanPhone;
+            $waUrl = 'https://wa.me/'.$waPhone.'?text='.urlencode($message);
 
-                if (! empty($tenant->phone)) {
-                    try {
-                        SendWhatsAppMessageJob::dispatch($tenant->phone, $message);
-                    } catch (\Throwable $e) {
-                        \Illuminate\Support\Facades\Log::warning('SendWhatsAppMessageJob dispatch error: '.$e->getMessage());
-                    }
+            if (! empty($tenant->phone)) {
+                try {
+                    SendWhatsAppMessageJob::dispatch($tenant->phone, $message);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('SendWhatsAppMessageJob dispatch error: '.$e->getMessage());
                 }
-
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'Tenant berhasil didaftarkan!',
-                    'data' => $tenant->fresh()->load(['user', 'room']),
-                    'wa_url' => $waUrl,
-                    'message_text' => $message,
-                ]);
-
-            } catch (\InvalidArgumentException $e) {
-                LogHelper::logError(
-                    'CREATE_TENANT_FAILED',
-                    'Gagal simpan tenant: '.$e->getMessage(),
-                    $e
-                );
-
-                return response()->json([
-                    'status' => 'error',
-                    'message' => $e->getMessage(),
-                ], 422);
-            } catch (\Exception $e) {
-                LogHelper::logError('CREATE_TENANT_FAILED', 'Gagal simpan tenant', $e);
-
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Gagal menyimpan data tenant. Periksa kembali input Anda.',
-                ], 500);
             }
-        });
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Tenant berhasil didaftarkan!',
+                'data' => $tenant->fresh()->load(['user', 'room']),
+                'wa_url' => $waUrl,
+                'message_text' => $message,
+            ]);
+
+        } catch (\InvalidArgumentException $e) {
+            if ($photoPath) {
+                Storage::disk('private')->delete($photoPath);
+            }
+
+            LogHelper::logError(
+                'CREATE_TENANT_FAILED',
+                'Gagal simpan tenant: '.$e->getMessage(),
+                $e
+            );
+
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], 422);
+        } catch (Throwable $e) {
+            if ($photoPath) {
+                Storage::disk('private')->delete($photoPath);
+            }
+
+            LogHelper::logError('CREATE_TENANT_FAILED', 'Gagal simpan tenant', $e);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal menyimpan data tenant. Periksa kembali input Anda.',
+            ], 500);
+        }
     }
 
     public function payments($uuid)
@@ -208,15 +235,7 @@ class AdminTenantController extends Controller
 
     public function photo(Request $request, $uuid)
     {
-        $token = $request->bearerToken() ?: $request->query('token');
-        if ($token) {
-            $tokenObj = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
-            if ($tokenObj) {
-                auth()->setUser($tokenObj->tokenable);
-            }
-        }
-
-        $user = auth('sanctum')->user() ?? auth()->user();
+        $user = $request->user();
         if (! $user || (! $user->isAdmin() && ! $user->isStaff())) {
             abort(403, 'Akses foto identitas KTP tidak diizinkan.');
         }
@@ -249,11 +268,6 @@ class AdminTenantController extends Controller
 
             $tenant->update(['status' => 'inactive']);
             $tenant->room?->update(['status' => 'available']);
-
-            if ($tenant->photo) {
-                Storage::disk('private')->delete($tenant->photo);
-                Storage::disk('local')->delete($tenant->photo);
-            }
 
             if ($tenant->user) {
                 $tenant->user->tokens()->delete();
@@ -289,6 +303,9 @@ class AdminTenantController extends Controller
 
     public function update(Request $request, $uuid)
     {
+        $newPhotoPath = null;
+        $oldPhotoPath = null;
+
         try {
             $tenant = Tenant::where(is_numeric($uuid) ? 'id' : 'uuid', $uuid)->firstOrFail();
 
@@ -304,51 +321,71 @@ class AdminTenantController extends Controller
                 'emergency_contact_name' => 'nullable|string|max:255',
                 'emergency_contact_phone' => 'nullable|string|max:20',
                 'status' => 'nullable|in:active,inactive',
+                'password' => 'nullable|string|min:8',
                 'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             ]);
 
-            $room = Room::where(is_numeric($request->room_id) ? 'id' : 'uuid', $request->room_id)->firstOrFail();
-
-            $updateData = [
-                'room_id' => $room->id,
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'],
-                'id_card' => $validated['id_card'],
-                'address' => $validated['address'] ?? $tenant->address,
-                'entry_date' => $validated['entry_date'] ?? $tenant->entry_date,
-                'exit_date' => $validated['exit_date'] ?? $tenant->exit_date,
-                'emergency_contact_name' => $validated['emergency_contact_name'] ?? $tenant->emergency_contact_name,
-                'emergency_contact_phone' => $validated['emergency_contact_phone'] ?? $tenant->emergency_contact_phone,
-                'status' => $validated['status'] ?? $tenant->status,
-            ];
-
             if ($request->hasFile('photo')) {
-                if ($tenant->photo) {
-                    Storage::disk('private')->delete($tenant->photo);
-                    Storage::disk('local')->delete($tenant->photo);
+                $oldPhotoPath = $tenant->photo;
+                $newPhotoPath = $request->file('photo')->store('tenants', 'private');
+            }
+
+            $tenant = DB::transaction(function () use ($request, $tenant, $validated, $newPhotoPath) {
+                $room = Room::where(is_numeric($request->room_id) ? 'id' : 'uuid', $request->room_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $oldRoomId = $tenant->room_id;
+                $newStatus = $validated['status'] ?? $tenant->status;
+
+                if ($newStatus !== 'inactive' && $oldRoomId != $room->id && $room->status !== 'available') {
+                    throw new \InvalidArgumentException('Kamar tujuan sudah terisi atau tidak tersedia.');
                 }
-                $updateData['photo'] = $request->file('photo')->store('tenants', 'private');
-            }
 
-            $oldRoomId = $tenant->room_id;
-            $tenant->update($updateData);
+                $updateData = [
+                    'room_id' => $room->id,
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'phone' => $validated['phone'],
+                    'id_card' => $validated['id_card'],
+                    'address' => $validated['address'] ?? $tenant->address,
+                    'entry_date' => $validated['entry_date'] ?? $tenant->entry_date,
+                    'exit_date' => $validated['exit_date'] ?? $tenant->exit_date,
+                    'emergency_contact_name' => $validated['emergency_contact_name'] ?? $tenant->emergency_contact_name,
+                    'emergency_contact_phone' => $validated['emergency_contact_phone'] ?? $tenant->emergency_contact_phone,
+                    'status' => $newStatus,
+                ];
 
-            if (($validated['status'] ?? $tenant->status) === 'inactive') {
-                Room::where('id', $tenant->room_id)->update(['status' => 'available']);
-            } else {
-                if ($oldRoomId != $room->id) {
-                    Room::where('id', $oldRoomId)->update(['status' => 'available']);
+                if ($newPhotoPath) {
+                    $updateData['photo'] = $newPhotoPath;
                 }
-                Room::where('id', $room->id)->update(['status' => 'occupied']);
-            }
 
-            if ($tenant->user && $tenant->user->email !== $validated['email']) {
-                $tenant->user->update(['email' => $validated['email']]);
-            }
+                $tenant->update($updateData);
 
-            if (!empty($request->password) && strlen($request->password) >= 6) {
-                $tenant->user?->update(['password' => bcrypt($request->password)]);
+                if ($newStatus === 'inactive') {
+                    Room::where('id', $tenant->room_id)->update(['status' => 'available']);
+                } else {
+                    if ($oldRoomId != $room->id) {
+                        Room::where('id', $oldRoomId)->update(['status' => 'available']);
+                    }
+                    Room::where('id', $room->id)->update(['status' => 'occupied']);
+                }
+
+                if ($tenant->user && $tenant->user->email !== $validated['email']) {
+                    $tenant->user->update(['email' => $validated['email']]);
+                }
+
+                if (! empty($validated['password']) && $tenant->user) {
+                    $tenant->user->update(['password' => bcrypt($validated['password'])]);
+                    $tenant->user->tokens()->delete();
+                }
+
+                return $tenant;
+            });
+
+            if ($oldPhotoPath && $newPhotoPath) {
+                Storage::disk('private')->delete($oldPhotoPath);
+                Storage::disk('local')->delete($oldPhotoPath);
             }
 
             LogHelper::log(
@@ -362,7 +399,30 @@ class AdminTenantController extends Controller
                 'message' => 'Tenant berhasil diupdate!',
                 'data' => $tenant->fresh()->load(['user', 'room']),
             ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($newPhotoPath) {
+                Storage::disk('private')->delete($newPhotoPath);
+            }
+
+            return response()->json([
+                'status' => 'error',
+                'message' => collect($e->errors())->flatten()->first() ?? 'Data tidak valid.',
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (\InvalidArgumentException $e) {
+            if ($newPhotoPath) {
+                Storage::disk('private')->delete($newPhotoPath);
+            }
+
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], 422);
         } catch (Throwable $e) {
+            if ($newPhotoPath) {
+                Storage::disk('private')->delete($newPhotoPath);
+            }
+
             LogHelper::logError(
                 'UPDATE_TENANT_FAILED',
                 'Gagal update tenant: '.($request->name ?? $uuid),

@@ -40,7 +40,7 @@ class PaymentController extends Controller
             ->orderBy('created_at', 'desc');
 
         if ($request->filled('filter_month')) {
-            $query->whereMonth('payment_date', $request->filter_month);
+            $query->whereMonth('period_month', $request->filter_month);
         }
 
         if ($request->filled('filter_year')) {
@@ -249,10 +249,6 @@ class PaymentController extends Controller
 
             $this->paymentService->deleteFinanceRecord($payment);
 
-            if ($payment->receipt_file) {
-                Storage::delete($payment->receipt_file);
-            }
-
             $payment->delete();
 
             LogHelper::log('DELETE_PAYMENT', "Menghapus pembayaran {$deletedData['invoice_number']}", null, [
@@ -272,7 +268,7 @@ class PaymentController extends Controller
     {
         try {
             $validated = $request->validate([
-                'status' => 'required|in:pending,paid,overdue',
+                'status' => 'required|in:pending,paid,overdue,rejected',
             ]);
 
             $before = $payment->toArray();

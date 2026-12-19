@@ -13,9 +13,16 @@ class ClientLogController extends Controller
         $request->validate([
             'level' => 'required|in:info,warning,error,debug',
             'message' => 'required|string|max:1000',
-            'context' => 'nullable|array',
+            'context' => 'nullable|array|max:20',
             'screen' => 'nullable|string|max:255',
         ]);
+
+        if ($request->has('context') && strlen((string) json_encode($request->input('context'))) > 8192) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Ukuran context log melebihi batas maksimal (8KB).',
+            ], 422);
+        }
 
         $action = 'CLIENT_'.strtoupper($request->level);
         $description = $request->message;

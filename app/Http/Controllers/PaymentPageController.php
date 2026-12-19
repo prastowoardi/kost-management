@@ -36,6 +36,11 @@ class PaymentPageController extends Controller
 
         $payment = Payment::findOrFail($paymentId);
 
+        if ($payment->status === 'paid') {
+            return redirect()->route('public.pay.success', $hash)
+                ->with('info', 'Pembayaran ini sudah lunas dan tidak dapat diunggah ulang.');
+        }
+
         $request->validate([
             'proof' => 'required|image|max:5120',
         ]);
@@ -50,11 +55,15 @@ class PaymentPageController extends Controller
                     'status' => 'pending',
                 ]);
 
-                $this->notifyAdmin($payment);
+                try {
+                    $this->notifyAdmin($payment);
+                } catch (Throwable $notifyError) {
+                    LogHelper::logError('NOTIFY_ADMIN_PAYMENT_FAILED', 'Gagal kirim notifikasi upload bukti bayar', $notifyError);
+                }
 
                 LogHelper::log(
                     'UPLOAD_PAYMENT_PROOF',
-                    "Upload bukti bayar untuk {$payment->invoice_number} (".($payment->tenant->name ?? '-').')',
+                    "Upload bukti bayar untuk {$payment->invoice_number} (".($payment->tenant?->name ?? '-').')',
                     $payment
                 );
 
@@ -69,6 +78,19 @@ class PaymentPageController extends Controller
         }
     }
 
+    public function success($hash)
+    {
+        try {
+            $id = decrypt($hash);
+        } catch (Throwable) {
+            abort(404);
+        }
+
+        $payment = Payment::with(['tenant.room'])->where('id', $id)->firstOrFail();
+
+        return view('payments.success', compact('payment'));
+    }
+
     private function notifyAdmin($payment)
     {
         $adminPhone = config('services.whatsapp.admin_phone', '');
@@ -79,8 +101,8 @@ class PaymentPageController extends Controller
         \App\Jobs\SendWhatsAppMessageJob::dispatch(
             $adminPhone,
             "📩 *Bukti Bayar Masuk!*\n\n".
-            "Dari: {$payment->tenant->name}\n".
-            "Kamar: {$payment->tenant->room->room_number}\n".
+            'Dari: '.($payment->tenant?->name ?? '-')."\n".
+            'Kamar: '.($payment->tenant?->room?->room_number ?? '-')."\n".
             'Total: Rp '.number_format($payment->total, 0, ',', '.')
         );
     }

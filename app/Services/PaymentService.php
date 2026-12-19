@@ -29,11 +29,14 @@ class PaymentService
         return DB::transaction(function () use ($tenant, $data, $period) {
             // Kunci baris periode ini agar perhitungan sisa tidak balapan
             // dengan pembayaran lain yang masuk bersamaan.
+            // Hanya hitung pokok sewa ('amount') dari pembayaran berstatus 'paid'
+            // agar upload pending/ditolak dan denda tidak mengurangi sisa tagihan.
             $paidTotal = (float) Payment::where('tenant_id', $tenant->id)
                 ->whereDate('period_month', $period)
+                ->where('status', 'paid')
                 ->whereNull('deleted_at')
                 ->lockForUpdate()
-                ->sum('total');
+                ->sum('amount');
 
             $price = (float) ($tenant->room->price ?? 0);
             $remainingBefore = $price - $paidTotal;
@@ -48,6 +51,12 @@ class PaymentService
             $lateFee = (float) ($data['late_fee'] ?? 0);
             $newTotal = $amount + $lateFee;
 
+            if ($amount <= 0) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Nominal pembayaran harus lebih dari 0.',
+                ]);
+            }
+
             // Pokok sewa tidak boleh melebihi sisa tagihan; denda bersifat
             // tambahan (penalti) sehingga boleh membuat total melampaui harga.
             if ($amount > $remainingBefore) {
@@ -59,12 +68,13 @@ class PaymentService
 
             $installmentCount = Payment::where('tenant_id', $tenant->id)
                 ->whereDate('period_month', $period)
+                ->where('status', 'paid')
                 ->whereNull('deleted_at')
                 ->count();
 
             $notes = $data['notes'] ?? null;
             if (empty($notes)) {
-                $remainingAfter = max(0, $remainingBefore - $newTotal);
+                $remainingAfter = max(0, $remainingBefore - $amount);
                 $notes = $remainingAfter <= 0
                     ? 'Cicilan ke-'.($installmentCount + 1).' dari pembayaran bertahap — lunas.'
                     : 'Cicilan ke-'.($installmentCount + 1).' dari pembayaran bertahap — sisa Rp '
@@ -97,8 +107,8 @@ class PaymentService
             'amount' => $payment->total,
             'description' => 'Pembayaran Sewa '.
                 Carbon::parse($payment->period_month)->translatedFormat('F Y').
-                ' - Kamar '.$payment->room->room_number.
-                ' ('.$payment->tenant->name.')',
+                ' - Kamar '.($payment->room?->room_number ?? '-').
+                ' ('.($payment->tenant?->name ?? '-').')',
             'notes' => 'Dicatat otomatis dari pembayaran',
             'payment_id' => $payment->id,
         ]);
@@ -111,8 +121,8 @@ class PaymentService
 
         $description = 'Pembayaran Sewa '.
             Carbon::parse($payment->period_month)->translatedFormat('F Y').
-            ' - Kamar '.$payment->room->room_number.
-            ' ('.$payment->tenant->name.')';
+            ' - Kamar '.($payment->room?->room_number ?? '-').
+            ' ('.($payment->tenant?->name ?? '-').')';
 
         if ($payment->status === 'paid') {
             if ($finance) {

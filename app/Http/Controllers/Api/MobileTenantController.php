@@ -39,8 +39,11 @@ class MobileTenantController extends Controller
         }
 
         $latestPayment = \App\Models\Payment::where('tenant_id', $tenant->id)
-            ->latest()
-            ->first();
+            ->whereIn('status', ['paid', 'lunas', 'verified', 'success'])
+            ->latest('period_month')
+            ->latest('id')
+            ->first()
+            ?? \App\Models\Payment::where('tenant_id', $tenant->id)->latest()->first();
 
         $paymentStatus = 'Belum Bayar';
         $displayDueDate = $tenant->calculated_due_date;
@@ -51,12 +54,11 @@ class MobileTenantController extends Controller
             if (in_array($dbStatus, ['paid', 'lunas', 'verified', 'success'])) {
                 $paymentStatus = 'Lunas';
 
-                $originalDay = \Carbon\Carbon::parse($tenant->calculated_due_date)->day;
+                $originalDay = $displayDueDate ? \Carbon\Carbon::parse($displayDueDate)->day : now()->day;
 
                 if ($latestPayment->period_month) {
-                    $displayDueDate = \Carbon\Carbon::parse($latestPayment->period_month)
-                        ->addMonth()
-                        ->day($originalDay);
+                    $nextMonth = \Carbon\Carbon::parse($latestPayment->period_month)->startOfMonth()->addMonthNoOverflow();
+                    $displayDueDate = $nextMonth->day(min($originalDay, $nextMonth->daysInMonth));
                 }
             }
         }

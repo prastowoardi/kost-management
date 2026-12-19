@@ -29,7 +29,7 @@ class MobilePaymentController extends Controller
         }
 
         $payments = Payment::where('tenant_id', $tenant->id)
-            ->whereIn('status', ['paid', 'overdue'])
+            ->whereIn('status', ['paid', 'overdue', 'rejected'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -53,7 +53,7 @@ class MobilePaymentController extends Controller
 
         $payments = Payment::where('tenant_id', $tenant->id)
             ->with(['room'])
-            ->whereIn('status', ['paid', 'overdue'])
+            ->whereIn('status', ['paid', 'overdue', 'rejected'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -66,7 +66,7 @@ class MobilePaymentController extends Controller
     public function uploadProof(Request $request)
     {
         $request->validate([
-            'proof_image' => 'required|image|mimes:jpg,jpeg,png|max:5120',
+            'proof_image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
         $user = $request->user();
@@ -135,30 +135,46 @@ class MobilePaymentController extends Controller
 
         $payment = Payment::with(['tenant.user', 'room'])->where(is_numeric($id) ? 'id' : 'uuid', $id)->firstOrFail();
 
-        $newStatus = ($request->status === 'rejected') ? 'overdue' : 'paid';
+        $newStatus = ($request->status === 'rejected') ? 'rejected' : 'paid';
         $logAction = ($newStatus === 'paid') ? 'MENERIMA' : 'MENOLAK';
 
-        if ($payment->status === 'paid' || $payment->status === 'overdue') {
-            LogHelper::logError('VERIFY_PAYMENT_FAILED', "Gagal verifikasi pembayaran #{$payment->invoice_number}: sudah diverifikasi sebelumnya.", null, ['payment_id' => $payment->id]);
-
-            return response()->json(['message' => 'Sudah diverifikasi sebelumnya.'], 400);
-        }
-
+        $alreadyVerified = false;
         try {
-            $payment->update([
-                'status' => $newStatus,
-                'verified_at' => now(),
-            ]);
+            $payment = DB::transaction(function () use ($id, $newStatus, &$alreadyVerified) {
+                $locked = Payment::with(['tenant.user', 'room'])
+                    ->where(is_numeric($id) ? 'id' : 'uuid', $id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            if ($newStatus === 'paid') {
-                $this->paymentService->syncFinanceRecord($payment);
+                if (in_array($locked->status, ['paid', 'overdue', 'rejected'], true)) {
+                    $alreadyVerified = true;
 
-                if ($payment->tenant?->phone) {
-                    try {
-                        SendWhatsAppReceiptJob::dispatch($payment->id);
-                    } catch (\Throwable $e) {
-                        \Illuminate\Support\Facades\Log::warning('WA Job dispatch error: '.$e->getMessage());
-                    }
+                    return $locked;
+                }
+
+                $locked->update([
+                    'status' => $newStatus,
+                    'verified_at' => now(),
+                ]);
+
+                if ($newStatus === 'paid') {
+                    $this->paymentService->syncFinanceRecord($locked);
+                }
+
+                return $locked;
+            });
+
+            if ($alreadyVerified) {
+                LogHelper::logError('VERIFY_PAYMENT_FAILED', "Gagal verifikasi pembayaran #{$payment->invoice_number}: sudah diverifikasi sebelumnya.", null, ['payment_id' => $payment->id]);
+
+                return response()->json(['message' => 'Sudah diverifikasi sebelumnya.'], 400);
+            }
+
+            if ($newStatus === 'paid' && $payment->tenant?->phone) {
+                try {
+                    SendWhatsAppReceiptJob::dispatch($payment->id);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('WA Job dispatch error: '.$e->getMessage());
                 }
             }
 
@@ -169,7 +185,7 @@ class MobilePaymentController extends Controller
                 ['amount' => $payment->total, 'status' => $newStatus]
             );
 
-            $tenantUser = $payment->tenant->user ?? null;
+            $tenantUser = $payment->tenant?->user ?? null;
 
             if ($tenantUser && $tenantUser->expo_push_token) {
                 if ($newStatus === 'paid') {
@@ -193,6 +209,8 @@ class MobilePaymentController extends Controller
                 'status' => 'success',
                 'message' => 'Status updated to '.$newStatus,
             ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['message' => 'Data pembayaran tidak ditemukan.'], 404);
         } catch (Throwable $e) {
             LogHelper::logError(
                 'VERIFY_PAYMENT_FAILED',
@@ -217,7 +235,7 @@ class MobilePaymentController extends Controller
             return response()->json(['message' => 'Data pembayaran tidak ditemukan.'], 404);
         }
 
-        if ($request->user()->role !== 'admin' && $payment->tenant->user_id !== $request->user()->id) {
+        if ($request->user()->role !== 'admin' && $payment->tenant?->user_id !== $request->user()->id) {
             LogHelper::logError('GET_PAYMENT_FAILED', 'Gagal ambil detail pembayaran: tidak berhak mengakses.', null, ['error_file' => 'MobilePaymentController.php:212']);
 
             return response()->json(['message' => 'Unauthorized.'], 403);
