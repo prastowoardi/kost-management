@@ -3,6 +3,7 @@
     'centerLabel' => '',
     'centerValue' => '',
     'size' => 180,
+    'stacked' => false,
     'emptyText' => 'Belum ada data kamar.',
 ])
 
@@ -18,7 +19,7 @@
     $uid = 'donut-' . substr(md5(json_encode($slices)), 0, 8);
 @endphp
 
-<div class="chart flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-6" data-chart>
+<div class="chart flex flex-col items-center gap-5 {{ $stacked ? '' : 'sm:flex-row sm:items-center sm:gap-6' }}" data-chart>
     @if (!$hasData)
         <div
             class="flex items-center justify-center rounded-xl border-2 border-dashed border-stone-200 px-6 py-10 text-center text-sm text-stone-400">
@@ -60,7 +61,7 @@
                 <span class="text-2xl font-extrabold tabular text-stone-900">{{ $centerValue }}</span>
                 @if ($centerLabel)
                     <span
-                        class="text-[11px] font-medium uppercase tracking-wide text-stone-400">{{ $centerLabel }}</span>
+                        class="text-[11px] font-medium uppercase tracking-wide text-stone-500">{{ $centerLabel }}</span>
                 @endif
             </div>
         </div>
@@ -75,7 +76,7 @@
                     </span>
                     <span class="shrink-0 font-semibold tabular text-stone-800">
                         {{ $slice['value'] }}
-                        <span class="font-normal text-stone-400">/
+                        <span class="font-normal text-stone-500">/
                             {{ round($total > 0 ? ($slice['value'] / $total) * 100 : 0) }}%</span>
                     </span>
                 </li>

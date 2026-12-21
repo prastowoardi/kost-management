@@ -7,7 +7,7 @@
 
     <div class="page-container pt-4 sm:pt-5 pb-8 sm:pb-10">
 
-        <form method="GET" action="{{ route('reports.payments') }}">
+        <form method="GET" action="{{ route('reports.payments') }}" class="mb-6">
             <x-filter-panel reset="{{ route('reports.payments') }}">
                 <x-filter-date name="start_date" label="Tanggal Mulai" />
                 <x-filter-date name="end_date" label="Tanggal Akhir" />

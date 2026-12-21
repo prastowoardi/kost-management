@@ -16,7 +16,7 @@
             for ($y = now()->year + 1; $y >= 2023; $y--) { $yearOptions[$y] = $y; }
         @endphp
 
-        <div class="no-print">
+        <div class="no-print mb-6">
             <form method="GET">
                 <x-filter-panel reset="{{ route('finances.report') }}">
                     <x-filter-select name="month" label="Bulan" :options="$monthOptions" />
@@ -58,7 +58,7 @@
             <div class="card p-5">
                 <div class="flex min-w-0 items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-sm font-medium text-stone-500">Saldo Bulan Ini</p>
+                        <p class="text-sm font-medium text-stone-500">Saldo Periode</p>
                         <p class="mt-1 break-words text-xl font-extrabold leading-tight tabular sm:text-2xl {{ $balance >= 0 ? 'text-brand-600' : 'text-orange-600' }}">Rp {{ number_format($balance, 0, ',', '.') }}</p>
                     </div>
                     <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl {{ $balance >= 0 ? 'bg-brand-100 text-brand-600' : 'bg-orange-100 text-orange-600' }}">
@@ -93,7 +93,7 @@
                         @endforeach
                     </div>
                     @else
-                    <p class="py-8 text-center text-sm text-stone-500">Belum ada pemasukan bulan ini</p>
+                    <p class="py-8 text-center text-sm text-stone-500">Belum ada pemasukan pada periode ini</p>
                     @endif
                 </div>
             </div>
@@ -122,7 +122,7 @@
                         @endforeach
                     </div>
                     @else
-                    <p class="py-8 text-center text-sm text-stone-500">Belum ada pengeluaran bulan ini</p>
+                    <p class="py-8 text-center text-sm text-stone-500">Belum ada pengeluaran pada periode ini</p>
                     @endif
                 </div>
             </div>
@@ -131,7 +131,7 @@
         <div class="mb-6 card overflow-hidden">
             <div class="border-b border-stone-100 px-5 py-4">
                 <h3 class="section-title">Tren 12 Bulan Terakhir</h3>
-                <p class="mt-0.5 text-xs text-stone-400">Arahkan kursor ke grafik untuk melihat angka persisnya</p>
+                <p class="mt-0.5 text-xs text-stone-500">Arahkan kursor ke grafik untuk melihat angka persisnya.</p>
             </div>
             <div class="p-5">
                 <x-charts.trend

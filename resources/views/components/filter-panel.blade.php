@@ -1,7 +1,7 @@
-@props(['reset' => null])
+@props(['reset' => null, 'cols' => 'lg:grid-cols-4'])
 
 <div {{ $attributes->merge(['class' => 'card p-4']) }}>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 {{ $cols }} gap-4">
         {{ $slot }}
     </div>
 

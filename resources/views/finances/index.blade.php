@@ -80,7 +80,7 @@
             </div>
         </div>
 
-        <form method="GET">
+        <form method="GET" class="mb-6">
             <x-filter-panel reset="{{ route('finances.index') }}">
                 <div class="lg:col-span-4" x-data="dateRangePicker" data-start-date="{{ $startDate }}" data-end-date="{{ $endDate }}">
                     <div class="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-400">Rentang Tanggal</div>

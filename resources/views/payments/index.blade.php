@@ -35,8 +35,8 @@
             foreach ($tenants as $t) { $tenantOptions[$t->id] = $t->name; }
         @endphp
 
-        <form method="GET" action="{{ route('payments.index') }}">
-            <x-filter-panel reset="{{ route('payments.index') }}">
+        <form method="GET" action="{{ route('payments.index') }}" class="mb-6">
+            <x-filter-panel reset="{{ route('payments.index') }}" cols="lg:grid-cols-5">
                 <x-filter-select name="filter_month" label="Bulan" :options="$monthOptions" />
                 <x-filter-select name="filter_year" label="Tahun" :options="$yearOptions" />
                 <x-filter-select name="tenant_id" label="Penghuni" :options="$tenantOptions" />

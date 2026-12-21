@@ -46,18 +46,27 @@ class DashboardController extends Controller
                     // Perhitungan jatuh tempo terpusat di accessor model Tenant
                     $dueDate = $tenant->calculated_due_date;
 
-                    if (! $dueDate) {
+                    if (! $dueDate || ! $tenant->room) {
                         return false;
                     }
 
-                    $isPaid = $tenant->payments->where('status', 'paid')
-                        ->contains(function ($payment) use ($dueDate) {
-                            return Carbon::parse($payment->period_month)->format('Y-m') === $dueDate->format('Y-m');
-                        });
+                    $periodKey = $dueDate->format('Y-m');
+                    $paidForPeriod = (int) $tenant->payments
+                        ->where('status', 'paid')
+                        ->filter(fn ($payment) => Carbon::parse($payment->period_month)->format('Y-m') === $periodKey)
+                        ->sum('amount');
+
+                    $roomPrice = (int) $tenant->room->price;
+                    $remaining = max(0, $roomPrice - $paidForPeriod);
+
+                    // Simpan nilai terhitung supaya view bisa menampilkan sisa
+                    // tagihan untuk penghuni yang baru membayar sebagian.
+                    $tenant->setAttribute('paid_for_period', $paidForPeriod);
+                    $tenant->setAttribute('remaining_amount', $remaining);
 
                     // Tanpa batas bawah: tenant telat berapa hari pun tetap
                     // tampil (sortBy days_left menaruh paling telat di atas).
-                    return ! $isPaid && $tenant->days_left <= 7;
+                    return $remaining > 0 && $tenant->days_left <= 7;
                 })
                 ->sortBy('days_left')
                 ->values();

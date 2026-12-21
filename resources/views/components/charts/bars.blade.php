@@ -1,6 +1,7 @@
 @props([
     'bars' => [],
     'format' => 'rupiah',
+    'compact' => false,
     'emptyText' => 'Tidak ada tunggakan. Semua penghuni sudah lunas.',
 ])
 
@@ -27,7 +28,7 @@
             {{ $emptyText }}
         </div>
     @else
-        <div class="space-y-1.5">
+        <div class="{{ $compact ? 'space-y-3.5' : 'space-y-1.5' }}">
             @foreach ($rows as $row)
                 @php
                     $value = (float) ($row['value'] ?? 0);
@@ -48,22 +49,39 @@
                         JSON_UNESCAPED_UNICODE,
                     );
                 @endphp
-                <div class="flex items-center gap-3" style="height: {{ $rowH }}px">
-                    <div class="shrink-0 text-right" style="width: {{ $labelW }}px">
-                        <p class="truncate text-xs font-semibold text-stone-700">{{ $row['label'] }}</p>
-                        <p class="text-[11px] text-stone-400">{{ $meta }}</p>
+                @if ($compact)
+                    <div>
+                        <div class="mb-1.5 flex items-baseline justify-between gap-3">
+                            <div class="min-w-0">
+                                <span class="text-xs font-semibold text-stone-700">{{ $row['label'] }}</span>
+                                <span class="ml-1.5 text-[11px] text-stone-500">{{ $meta }}</span>
+                            </div>
+                            <span class="shrink-0 text-xs font-bold tabular text-stone-800">{{ $render($value) }}</span>
+                        </div>
+                        <div class="relative h-2.5 w-full overflow-hidden rounded-full bg-stone-100"
+                            data-chart-point data-tooltip="{{ $tooltip }}">
+                            <div class="h-full rounded-full transition-all duration-300"
+                                style="width: {{ $pct }}%; background-color: {{ $color }}"></div>
+                        </div>
                     </div>
+                @else
+                    <div class="flex items-center gap-3" style="height: {{ $rowH }}px">
+                        <div class="shrink-0 text-right" style="width: {{ $labelW }}px">
+                            <p class="truncate text-xs font-semibold text-stone-700">{{ $row['label'] }}</p>
+                            <p class="text-[11px] text-stone-500">{{ $meta }}</p>
+                        </div>
 
-                    <div class="relative min-w-0 flex-1 rounded-lg bg-stone-100 transition-colors"
-                        style="height: {{ $barH }}px" data-chart-point data-tooltip="{{ $tooltip }}">
-                        <div class="absolute inset-y-0 left-0 rounded-lg transition-all duration-500"
-                            style="width: {{ $pct }}%; background-color: {{ $color }}"></div>
-                    </div>
+                        <div class="relative min-w-0 flex-1 rounded-lg bg-stone-100 transition-colors"
+                            style="height: {{ $barH }}px" data-chart-point data-tooltip="{{ $tooltip }}">
+                            <div class="absolute inset-y-0 left-0 rounded-lg transition-all duration-300"
+                                style="width: {{ $pct }}%; background-color: {{ $color }}"></div>
+                        </div>
 
-                    <div class="shrink-0 text-right" style="width: {{ $valueW }}px">
-                        <span class="text-xs font-bold tabular text-stone-800">{{ $render($value) }}</span>
+                        <div class="shrink-0 text-right" style="width: {{ $valueW }}px">
+                            <span class="text-xs font-bold tabular text-stone-800">{{ $render($value) }}</span>
+                        </div>
                     </div>
-                </div>
+                @endif
             @endforeach
         </div>
     @endif
