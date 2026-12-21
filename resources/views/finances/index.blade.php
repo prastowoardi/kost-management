@@ -4,21 +4,18 @@
             <h2 class="page-title">
                 {{ __('Pencatatan Keuangan') }}
             </h2>
-            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-                <a href="{{ route('finances.dashboard') }}"
-                    class="btn-secondary btn-sm flex-1 sm:flex-none">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span class="hidden sm:inline">Dashboard</span>
+            <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
+                <a href="{{ route('finances.dashboard') }}" class="btn-secondary btn-sm">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Dashboard
                 </a>
-                <a href="{{ route('finances.report') }}"
-                    class="btn-success btn-sm flex-1 sm:flex-none">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span class="hidden sm:inline">Laporan</span>
+                <a href="{{ route('finances.report') }}" class="btn-secondary btn-sm">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Laporan
                 </a>
-                <a href="{{ route('finances.create') }}"
-                    class="btn-primary btn-sm flex-1 sm:flex-none">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>Tambah</span>
+                <a href="{{ route('finances.create') }}" class="btn-primary btn-sm col-span-2 sm:col-auto">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Tambah Transaksi
                 </a>
             </div>
         </div>
@@ -100,11 +97,11 @@
                         </div>
                         <div class="lg:col-span-2">
                             <div class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-400">Quick</div>
-                            <div class="flex flex-wrap gap-1.5">
-                                <button @click.prevent="setRange(0, 6)" type="button" class="rounded-lg bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-200">7 hari</button>
-                                <button @click.prevent="setRange(0, 29)" type="button" class="rounded-lg bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-200">30 hari</button>
-                                <button @click.prevent="setRangeMonth()" type="button" class="rounded-lg bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-200">Bulan ini</button>
-                                <button @click.prevent="setRangeMonth(-1)" type="button" class="rounded-lg bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-200">Bulan lalu</button>
+                            <div class="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
+                                <button @click.prevent="setRange(0, 6)" type="button" class="min-h-[40px] rounded-lg bg-stone-100 px-3 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-200 sm:min-h-[34px] sm:py-1.5">7 hari</button>
+                                <button @click.prevent="setRange(0, 29)" type="button" class="min-h-[40px] rounded-lg bg-stone-100 px-3 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-200 sm:min-h-[34px] sm:py-1.5">30 hari</button>
+                                <button @click.prevent="setRangeMonth()" type="button" class="min-h-[40px] rounded-lg bg-stone-100 px-3 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-200 sm:min-h-[34px] sm:py-1.5">Bulan ini</button>
+                                <button @click.prevent="setRangeMonth(-1)" type="button" class="min-h-[40px] rounded-lg bg-stone-100 px-3 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-200 sm:min-h-[34px] sm:py-1.5">Bulan lalu</button>
                             </div>
                         </div>
                     </div>
@@ -115,8 +112,7 @@
         </form>
 
         <div class="card overflow-hidden">
-            <div class="p-5 sm:p-6">
-                <div class="overflow-x-auto">
+            <div class="overflow-x-auto">
                     <table class="min-w-max w-full">
                         <thead>
                             <tr>
@@ -125,7 +121,7 @@
                                 <th>Kategori</th>
                                 <th>Deskripsi</th>
                                 <th>Jumlah</th>
-                                <th class="text-center">Aksi</th>
+                                <th class="text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -149,8 +145,8 @@
                                         {{ $finance->type == 'income' ? '+' : '-' }} Rp
                                         {{ number_format($finance->amount, 0, ',', '.') }}
                                     </td>
-                                    <td>
-                                        <div class="flex items-center justify-center gap-1">
+                                    <td class="text-right">
+                                        <div class="action-group">
 
                                             @if ($finance->type == 'income' && $finance->payment && $finance->payment->receipt_path)
                                                 <button type="button"
@@ -161,10 +157,11 @@
                                                         };
                                                         openDetail = true;
                                                     "
-                                                    class="rounded-lg p-1.5 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600"
-                                                    title="Lihat Berkas Kwitansi">
-                                                    <svg class="h-5 w-5" fill="none" stroke="currentColor"
-                                                        viewBox="0 0 24 24">
+                                                    class="btn-action"
+                                                    title="Lihat Berkas Kwitansi"
+                                                    aria-label="Lihat berkas kwitansi {{ $finance->description }}">
+                                                    <svg fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24" aria-hidden="true">
                                                         <path stroke-linecap="round" stroke-linejoin="round"
                                                             stroke-width="2"
                                                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -173,10 +170,11 @@
                                             @endif
 
                                             <a href="{{ route('finances.show', $finance) }}"
-                                                class="rounded-lg p-1.5 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600"
-                                                title="Detail Transaksi">
-                                                <svg class="h-5 w-5" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
+                                                class="btn-action"
+                                                title="Detail Transaksi"
+                                                aria-label="Detail transaksi {{ $finance->description }}">
+                                                <svg fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round"
                                                         stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -186,10 +184,11 @@
                                             </a>
 
                                             <a href="{{ route('finances.edit', $finance) }}"
-                                                class="rounded-lg p-1.5 text-stone-400 transition hover:bg-brand-50 hover:text-brand-600"
-                                                title="Edit Transaksi">
-                                                <svg class="h-5 w-5" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
+                                                class="btn-action"
+                                                title="Edit Transaksi"
+                                                aria-label="Edit transaksi {{ $finance->description }}">
+                                                <svg fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round"
                                                         stroke-width="2"
                                                         d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -202,13 +201,14 @@
                                                 @csrf
                                                 @method('DELETE')
                                             </form>
-                                            <button
+                                            <button type="button"
                                                 data-confirm-delete="delete-finance-{{ $finance->id }}"
                                                 data-item-name="Transaksi ini"
-                                                class="rounded-lg p-1.5 text-stone-400 transition hover:bg-red-50 hover:text-red-600"
-                                                title="Hapus Transaksi">
-                                                <svg class="h-5 w-5" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
+                                                class="btn-action-danger"
+                                                title="Hapus Transaksi"
+                                                aria-label="Hapus transaksi {{ $finance->description }}">
+                                                <svg fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round"
                                                         stroke-width="2"
                                                         d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -232,7 +232,6 @@
                 </div>
 
                 <x-pagination :paginator="$finances" />
-            </div>
         </div>
 
         <div class="fixed inset-0 z-50 overflow-y-auto" x-show="openDetail"

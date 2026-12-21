@@ -33,6 +33,7 @@
             </div>
         @else
             <div x-data="{ sidebarOpen: false }"
+                @keydown.escape.window="sidebarOpen = false"
                 x-effect="document.body.classList.toggle('overflow-hidden', sidebarOpen && window.innerWidth < 1024)"
                 class="min-h-screen bg-stone-100 lg:grid lg:grid-cols-[var(--sidebar-w,288px)_minmax(0,1fr)]">
 

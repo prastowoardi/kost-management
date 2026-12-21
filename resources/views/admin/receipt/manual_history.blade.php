@@ -1,11 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-slate-800 leading-tight">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="page-title">
                 {{ __('History Manual Kwitansi') }}
             </h2>
-            <a href="{{ route('admin.receipt.create') }}" target="_blank" class="px-4 py-2 bg-teal-600 text-white font-bold text-sm rounded-xl shadow-md hover:bg-teal-700 transition">
-                + Buat Baru
+            <a href="{{ route('admin.receipt.create') }}" target="_blank" class="btn-primary btn-sm">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Buat Kwitansi
             </a>
         </div>
     </x-slot>
@@ -40,7 +41,7 @@
                                     <th class="px-6 py-4">Kamar</th>
                                     <th class="px-6 py-4">Periode</th>
                                     <th class="px-6 py-4">Total Diterima</th>
-                                    <th class="px-6 py-4 text-center">Aksi</th>
+                                    <th class="px-6 py-4 text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -55,22 +56,26 @@
                                         <td class="px-6 py-4 font-bold text-teal-600">
                                             Rp {{ number_format($receipt->total_amount ?? 0, 0, ',', '.') }}
                                         </td>
-                                        <td class="px-6 py-4 text-center">
-                                            <button type="button" 
-                                                @click="
-                                                    selectedReceipt = {
-                                                        invoice_number: '{{ $receipt->invoice_number }}',
-                                                        tenant_name: '{{ $receipt->tenant_name }}',
-                                                        room_number: '{{ $receipt->room_number }}',
-                                                        period: '{{ $receipt->period ? \Carbon\Carbon::parse($receipt->period)->translatedFormat('F Y') : '-' }}',
-                                                        total_amount: 'Rp {{ number_format($receipt->total_amount ?? 0, 0, ',', '.') }}',
-                                                        render_url: '{{ route('admin.receipt.print', $receipt) }}?hide_buttons=1'
-                                                    };
-                                                    openDetail = true;
-                                                "
-                                                class="px-4 py-2 bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-700 font-bold text-xs rounded-xl transition duration-200">
-                                                Lihat Kwitansi 📄
-                                            </button>
+                                        <td class="px-6 py-4 text-right">
+                                            <div class="action-group">
+                                                <button type="button"
+                                                    @click="
+                                                        selectedReceipt = {
+                                                            invoice_number: '{{ $receipt->invoice_number }}',
+                                                            tenant_name: '{{ $receipt->tenant_name }}',
+                                                            room_number: '{{ $receipt->room_number }}',
+                                                            period: '{{ $receipt->period ? \Carbon\Carbon::parse($receipt->period)->translatedFormat('F Y') : '-' }}',
+                                                            total_amount: 'Rp {{ number_format($receipt->total_amount ?? 0, 0, ',', '.') }}',
+                                                            render_url: '{{ route('admin.receipt.print', $receipt) }}?hide_buttons=1'
+                                                        };
+                                                        openDetail = true;
+                                                    "
+                                                    class="btn-action"
+                                                    title="Lihat Kwitansi"
+                                                    aria-label="Lihat kwitansi {{ $receipt->invoice_number }}">
+                                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty
@@ -134,12 +139,12 @@
                         </div>
 
                         <div class="bg-slate-50 px-6 py-4 flex justify-between items-center border-t border-slate-100">
-                            <button type="button" 
+                            <button type="button"
                                 @click="document.getElementById('receiptIframe').contentWindow.postMessage('trigger-download-image', '*')"
-                                class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                                class="btn-primary btn-sm">
                                 Download Kwitansi
                             </button>
-                            <button type="button" @click="openDetail = false" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl transition">
+                            <button type="button" @click="openDetail = false" class="btn-secondary btn-sm">
                                 Tutup
                             </button>
                         </div>

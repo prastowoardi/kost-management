@@ -21,8 +21,9 @@
                 Serrata <span class="text-brand-600">Kost</span>
             </span>
         </a>
-        <button @click="sidebarOpen = false" class="rounded-xl p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 lg:hidden">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        <button type="button" @click="sidebarOpen = false" aria-label="Tutup menu navigasi"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-stone-500 transition hover:bg-stone-100 hover:text-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:hidden">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
     </div>
 

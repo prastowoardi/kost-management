@@ -164,11 +164,36 @@
     }
 
     .btn-sm {
-        @apply px-3 py-1.5 text-xs;
+        @apply min-h-[44px] whitespace-nowrap px-3.5 py-2 text-xs sm:min-h-[38px];
     }
 
     .btn-lg {
         @apply px-6 py-3.5 text-base;
+    }
+
+    /* Standardized table row action buttons */
+    .action-group {
+        @apply inline-flex items-center justify-end gap-1.5 whitespace-nowrap sm:gap-1;
+    }
+
+    .btn-action {
+        @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-brand-50 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:h-9 sm:w-9;
+    }
+
+    .btn-action-danger {
+        @apply btn-action hover:bg-red-50 hover:text-red-700 focus-visible:ring-red-500;
+    }
+
+    .btn-action-success {
+        @apply btn-action text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:ring-emerald-500;
+    }
+
+    .btn-action-warning {
+        @apply btn-action text-amber-700 hover:bg-amber-50 hover:text-amber-800 focus-visible:ring-amber-500;
+    }
+
+    .btn-action > svg {
+        @apply h-[18px] w-[18px];
     }
 
     /* ---------- Cards ---------- */

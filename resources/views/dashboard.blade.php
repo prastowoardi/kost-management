@@ -68,11 +68,11 @@
                 <p class="mt-0.5 text-sm text-stone-600">Ringkasan operasional kost dan tagihan yang perlu ditindaklanjuti.</p>
             </div>
 
-            <nav aria-label="Periode analitik" class="inline-flex w-fit rounded-xl bg-stone-200/80 p-1">
+            <nav aria-label="Periode analitik" class="grid w-full grid-cols-3 rounded-xl bg-stone-200/80 p-1 sm:inline-flex sm:w-fit">
                 @foreach ($periodOptions as $value => $caption)
                     <a href="{{ route('dashboard', ['months' => $value]) }}"
                         @if ($analytics['months'] === $value) aria-current="page" @endif
-                        class="inline-flex min-h-[36px] items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {{ $analytics['months'] === $value ? 'bg-white text-brand-700 shadow-sm' : 'text-stone-600 hover:text-stone-900' }}">
+                        class="inline-flex min-h-[40px] items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:min-h-[36px] {{ $analytics['months'] === $value ? 'bg-white text-brand-700 shadow-sm' : 'text-stone-600 hover:text-stone-900' }}">
                         {{ $caption }}
                     </a>
                 @endforeach
@@ -120,10 +120,10 @@
                 </a>
 
                 <a href="{{ route('finances.report') }}"
-                    class="group flex flex-col justify-between p-5 transition-colors hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 sm:border-r sm:border-stone-100 lg:border-r-0">
+                    class="group flex flex-col justify-between p-4 transition-colors hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 sm:border-r sm:border-stone-100 sm:p-5 lg:border-r-0">
                     <span class="text-xs font-semibold uppercase tracking-wide text-stone-500">Lunas Bulan Ini</span>
-                    <div class="mt-2">
-                        <span class="text-2xl font-extrabold tabular text-stone-900">Rp {{ number_format($paymentsThisMonth, 0, ',', '.') }}</span>
+                    <div class="mt-2 min-w-0">
+                        <span class="break-words text-xl font-extrabold tabular text-stone-900 sm:text-2xl">Rp {{ number_format($paymentsThisMonth, 0, ',', '.') }}</span>
                     </div>
                     <p class="mt-1.5 text-xs font-medium text-stone-600 group-hover:underline">
                         Realisasi sewa dan deposit
@@ -179,14 +179,14 @@
                                     : ($isToday ? 'Jatuh Tempo Hari Ini' : ($tenant->days_left == 1 ? 'Besok' : 'H-' . $tenant->days_left));
                             @endphp
                             <article class="card flex h-full flex-col overflow-hidden border {{ $isOverdue || $isToday ? 'border-red-200' : 'border-amber-200' }}">
-                                <div class="flex items-start justify-between gap-3 border-b px-5 py-3.5 {{ $isOverdue || $isToday ? 'border-red-100 bg-red-50/70' : 'border-amber-100 bg-amber-50/70' }}">
+                                <div class="flex flex-col gap-2 border-b px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:px-5 {{ $isOverdue || $isToday ? 'border-red-100 bg-red-50/70' : 'border-amber-100 bg-amber-50/70' }}">
                                     <div class="min-w-0">
                                         <h3 class="truncate text-sm font-bold text-stone-900">{{ $tenant->name }}</h3>
                                         <p class="mt-0.5 text-xs text-stone-600">
                                             Kamar {{ $tenant->room->room_number }} &middot; Jatuh tempo {{ $tenant->calculated_due_date->format('d M Y') }}
                                         </p>
                                     </div>
-                                    <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide {{ $isOverdue ? 'bg-red-600 text-white' : ($isToday ? 'bg-red-100 text-red-800 ring-1 ring-red-200' : 'bg-amber-100 text-amber-800 ring-1 ring-amber-200') }}">
+                                    <span class="w-fit shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide {{ $isOverdue ? 'bg-red-600 text-white' : ($isToday ? 'bg-red-100 text-red-800 ring-1 ring-red-200' : 'bg-amber-100 text-amber-800 ring-1 ring-amber-200') }}">
                                         {{ $statusText }}
                                     </span>
                                 </div>
@@ -227,7 +227,7 @@
                             <p class="text-sm font-semibold text-emerald-900">Semua tagihan aman</p>
                             <p class="mt-0.5 text-xs text-emerald-800">Tidak ada penghuni yang telat bayar atau jatuh tempo dalam 7 hari ke depan.</p>
                         </div>
-                        <a href="{{ route('payments.index') }}" class="btn-secondary btn-sm min-h-[40px] shrink-0">
+                        <a href="{{ route('payments.index') }}" class="btn-secondary btn-sm shrink-0">
                             Lihat Pembayaran
                         </a>
                     </div>
@@ -242,7 +242,7 @@
                             <h2 class="section-title">Pemasukan vs Pengeluaran {{ $analytics['months'] }} Bulan Terakhir</h2>
                             <p class="mt-0.5 text-xs text-stone-500">Perbandingan arus kas bulanan dalam periode terpilih.</p>
                         </div>
-                        <a href="{{ route('finances.report') }}" class="btn-secondary btn-sm min-h-[36px]">
+                        <a href="{{ route('finances.report') }}" class="btn-secondary btn-sm">
                             Lihat Laporan
                         </a>
                     </div>
@@ -298,7 +298,7 @@
                             <h2 class="section-title">Pembayaran Terbaru</h2>
                             <p class="mt-0.5 text-xs text-stone-500">5 transaksi pemasukan sewa dan deposit terakhir.</p>
                         </div>
-                        <a href="{{ route('payments.index') }}" class="btn-secondary btn-sm min-h-[36px]">
+                        <a href="{{ route('payments.index') }}" class="btn-secondary btn-sm">
                             Semua Pembayaran
                         </a>
                     </div>
@@ -318,7 +318,7 @@
                             <div class="px-6 py-10 text-center">
                                 <p class="text-sm font-medium text-stone-700">Belum ada pembayaran tercatat</p>
                                 <p class="mt-1 text-xs text-stone-500">Catat pembayaran sewa pertama untuk mulai melihat riwayat di sini.</p>
-                                <a href="{{ route('payments.index') }}" class="btn-secondary btn-sm mt-3 min-h-[40px]">Kelola Pembayaran</a>
+                                <a href="{{ route('payments.index') }}" class="btn-secondary btn-sm mt-3">Kelola Pembayaran</a>
                             </div>
                         @endforelse
                     </div>
@@ -331,7 +331,7 @@
                             <h2 class="section-title">Keluhan Terbaru</h2>
                             <p class="mt-0.5 text-xs text-stone-500">5 laporan terbaru dari penghuni.</p>
                         </div>
-                        <a href="{{ route('complaints.index') }}" class="btn-secondary btn-sm min-h-[36px]">
+                        <a href="{{ route('complaints.index') }}" class="btn-secondary btn-sm">
                             Semua Keluhan
                         </a>
                     </div>
@@ -353,7 +353,7 @@
                             <div class="px-6 py-10 text-center">
                                 <p class="text-sm font-medium text-stone-700">Belum ada keluhan masuk</p>
                                 <p class="mt-1 text-xs text-stone-500">Laporan kerusakan atau permintaan penghuni akan muncul di daftar ini.</p>
-                                <a href="{{ route('complaints.index') }}" class="btn-secondary btn-sm mt-3 min-h-[40px]">Buka Keluhan</a>
+                                <a href="{{ route('complaints.index') }}" class="btn-secondary btn-sm mt-3">Buka Keluhan</a>
                             </div>
                         @endforelse
                     </div>

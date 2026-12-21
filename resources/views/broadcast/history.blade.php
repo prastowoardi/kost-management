@@ -14,7 +14,8 @@
                         <p class="page-subtitle">Riwayat otomatis dihapus setelah 3 bulan.</p>
                     </div>
                     <a href="{{ route('broadcast.index') }}" class="btn-primary btn-sm">
-                        &larr; Kirim Pesan Baru
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Kirim Pesan Baru
                     </a>
                 </div>
                 <div class="card-body">
