@@ -103,7 +103,12 @@ class CalendarController extends Controller
 
         foreach ($this->payments($gridStart, $gridEnd) as $payment) {
             $status = $payment->status ?? 'pending';
-            $color = $status === 'paid' ? 'sky' : ($status === 'overdue' ? 'amber' : 'violet');
+            $color = match ($status) {
+                'paid' => 'sky',
+                'overdue' => 'amber',
+                'rejected' => 'rose',
+                default => 'violet',
+            };
 
             $events[$payment->payment_date->format('Y-m-d')][] = [
                 'type' => 'payment',
@@ -173,10 +178,16 @@ class CalendarController extends Controller
 
         foreach (Payment::with('tenant')->whereBetween('payment_date', [$from, $to])->get() as $payment) {
             $status = $payment->status ?? 'pending';
+            $color = match ($status) {
+                'paid' => 'sky',
+                'overdue' => 'amber',
+                'rejected' => 'rose',
+                default => 'violet',
+            };
             $items->push([
                 'type' => 'payment',
                 'date' => $payment->payment_date,
-                'color' => $status === 'paid' ? 'sky' : ($status === 'overdue' ? 'amber' : 'violet'),
+                'color' => $color,
                 'icon' => 'banknotes',
                 'title' => $payment->tenant?->name ?? 'Pembayaran',
                 'sub' => ($status === 'paid' ? 'Dibayar · ' : '').'Rp '.number_format($payment->total ?? $payment->amount, 0, ',', '.'),

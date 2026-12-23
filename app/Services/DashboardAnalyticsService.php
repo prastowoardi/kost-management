@@ -273,7 +273,7 @@ class DashboardAnalyticsService
     }
 
     /**
-     * Total `total` per penghuni per periode (Y-m) untuk pembayaran berstatus paid.
+     * Total pokok (`amount`) per penghuni per periode (Y-m) untuk pembayaran berstatus paid.
      *
      * @param  array<int, int|string>  $tenantIds
      * @return Collection<string, int>
@@ -287,9 +287,9 @@ class DashboardAnalyticsService
         return Payment::query()
             ->whereIn('tenant_id', $tenantIds)
             ->where('status', 'paid')
-            ->get(['tenant_id', 'period_month', 'total'])
+            ->get(['tenant_id', 'period_month', 'amount'])
             ->groupBy(fn(Payment $payment) => $payment->tenant_id . '|' . Carbon::parse($payment->period_month)->format('Y-m'))
-            ->map(fn(Collection $rows) => (int) $rows->sum('total'));
+            ->map(fn(Collection $rows) => (int) $rows->sum('amount'));
     }
 
     /**
@@ -306,7 +306,9 @@ class DashboardAnalyticsService
             return null;
         }
 
-        $entryDay = (int) Carbon::parse($tenant->entry_date)->day;
+        $entryDate = Carbon::parse($tenant->entry_date);
+        $entryDay = (int) $entryDate->day;
+        $entryMonth = $entryDate->copy()->startOfMonth();
         $period = Carbon::now()->copy()->startOfMonth();
         $today = Carbon::now()->startOfDay();
 
@@ -316,6 +318,10 @@ class DashboardAnalyticsService
         $unpaidPeriods = [];
 
         for ($i = 0; $i < self::MAX_LOOKBACK_MONTHS; $i++) {
+            if ($period->lt($entryMonth)) {
+                break;
+            }
+
             $dueDate = Carbon::create(
                 $period->year,
                 $period->month,

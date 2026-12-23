@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\LogHelper;
 use App\Models\Facility;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class FacilityController extends Controller
@@ -41,6 +42,8 @@ class FacilityController extends Controller
 
             return redirect()->route('facilities.index')
                 ->with('success', 'Fasilitas berhasil ditambahkan');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             LogHelper::logError('CREATE_FACILITY_FAILED', 'Gagal menambah fasilitas', $e);
 
@@ -75,6 +78,8 @@ class FacilityController extends Controller
 
             return redirect()->route('facilities.index')
                 ->with('success', 'Fasilitas berhasil diupdate');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             LogHelper::logError('UPDATE_FACILITY_FAILED', "Gagal update fasilitas #{$facility->id}", $e);
 
