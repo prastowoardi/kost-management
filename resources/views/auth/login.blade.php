@@ -120,7 +120,7 @@
                            autocomplete="username"
                            placeholder="email@contoh.com"
                            @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
-                           class="block min-h-[48px] w-full rounded-[14px] border {{ $errors->has('email') ? 'border-red-700' : 'border-[#8f7a6c]' }} bg-[#fffefd] px-4 py-3 text-sm text-[#2f231d] shadow-none transition-colors placeholder:text-[#7a665a] hover:border-[#5e493e] focus:border-[#b84a39] focus:outline-none focus:ring-4 focus:ring-[#b84a39]/15">
+                           class="block min-h-[48px] w-full rounded-[14px] border {{ $errors->has('email') ? 'border-red-700' : 'border-[#8f7a6c]' }} bg-[#fffefd] px-4 py-3 text-sm text-[#2f231d] shadow-none transition-colors placeholder:text-[#7a665a] hover:border-[#5e493e] focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-700/15">
                     @error('email')
                     <p id="email-error" role="alert" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-700">
                         <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -145,13 +145,13 @@
                                autocomplete="current-password"
                                placeholder="Masukkan kata sandi"
                                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
-                               class="block min-h-[48px] w-full rounded-[14px] border {{ $errors->has('password') ? 'border-red-700' : 'border-[#8f7a6c]' }} bg-[#fffefd] py-3 pl-4 pr-14 text-sm text-[#2f231d] shadow-none transition-colors placeholder:text-[#7a665a] hover:border-[#5e493e] focus:border-[#b84a39] focus:outline-none focus:ring-4 focus:ring-[#b84a39]/15">
+                               class="block min-h-[48px] w-full rounded-[14px] border {{ $errors->has('password') ? 'border-red-700' : 'border-[#8f7a6c]' }} bg-[#fffefd] py-3 pl-4 pr-14 text-sm text-[#2f231d] shadow-none transition-colors placeholder:text-[#7a665a] hover:border-[#5e493e] focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-700/15">
                         <button type="button"
                                 @click="showPassword = !showPassword"
                                 :aria-pressed="showPassword.toString()"
                                 :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
                                 aria-label="Tampilkan kata sandi"
-                                class="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[48px] items-center justify-center rounded-r-[14px] text-[#5e493e] transition-colors hover:bg-[#f4e6d8] hover:text-[#2f231d] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#b84a39]">
+                                class="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[48px] items-center justify-center rounded-r-[14px] text-[#5e493e] transition-colors hover:bg-[#f4e6d8] hover:text-[#2f231d] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700">
                             <svg x-show="!showPassword" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12 18 18.75 12 18.75 2.25 12 2.25 12z" />
                                 <circle cx="12" cy="12" r="2.75" />
@@ -174,7 +174,7 @@
                 <div class="pt-2">
                     <button type="submit"
                             :disabled="submitting"
-                            class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#b84a39] px-5 py-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#993c2d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#993c2d] active:scale-[0.985] disabled:opacity-75">
+                            class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800 active:scale-[0.985] disabled:opacity-75">
                         <svg x-cloak x-show="submitting" class="h-4 w-4 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                             <circle class="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
                             <path class="opacity-95" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
@@ -188,8 +188,8 @@
                 <span>Sleman, Yogyakarta</span>
                 <span aria-hidden="true">&middot;</span>
                 <a href="{{ url('/') }}"
-                   class="inline-flex min-h-[44px] items-center rounded-lg px-1 font-semibold text-[#993c2d] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#993c2d]">
-                    Lihat beranda
+                   class="inline-flex min-h-[44px] items-center rounded-lg px-1 font-semibold text-brand-700 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+                    Lihat Landing Page
                 </a>
             </footer>
         </main>
