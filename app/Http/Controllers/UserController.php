@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class UserController extends Controller
@@ -44,6 +45,8 @@ class UserController extends Controller
 
             return redirect()->route('users.index')
                 ->with('success', 'User berhasil ditambahkan');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             LogHelper::logError('CREATE_USER_FAILED', 'Gagal menambah user', $e);
 
@@ -83,15 +86,17 @@ class UserController extends Controller
                 }
             }
 
+            $passwordChanged = false;
             if ($request->filled('password')) {
                 $request->validate([
                     'password' => ['confirmed', Rules\Password::defaults()],
                 ]);
                 $validated['password'] = Hash::make($request->password);
+                $passwordChanged = true;
             }
 
-            // Revoke tokens if deactivated
-            if (! $validated['is_active']) {
+            // Revoke tokens if deactivated or password changed
+            if (! $validated['is_active'] || $passwordChanged) {
                 $user->tokens()->delete();
             }
 
@@ -106,6 +111,8 @@ class UserController extends Controller
 
             return redirect()->route('users.index')
                 ->with('success', 'User berhasil diupdate');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             LogHelper::logError('UPDATE_USER_FAILED', "Gagal update user #{$user->id}", $e);
 

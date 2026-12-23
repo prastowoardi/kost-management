@@ -11,7 +11,7 @@ async function sendAlert(title, message, severity = 'warning') {
     if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
         try {
             const emoji = severity === 'critical' ? '🚨' : severity === 'warning' ? '⚠️' : 'ℹ️';
-            const text = `${emoji} *${title}*\n\n${message}\n\n_Time: ${new Date().toLocaleString('id-ID')}_`;
+            const text = `${emoji} ${title}\n\n${message}\n\nTime: ${new Date().toLocaleString('id-ID')}`;
             
             await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
                 method: 'POST',
@@ -19,7 +19,6 @@ async function sendAlert(title, message, severity = 'warning') {
                 body: JSON.stringify({
                     chat_id: TELEGRAM_CHAT_ID,
                     text,
-                    parse_mode: 'Markdown',
                 }),
             });
         } catch (error) {
@@ -44,15 +43,15 @@ async function sendAlert(title, message, severity = 'warning') {
         }
     }
 
-    // Kirim ke Laravel
-    const LARAVEL_ALERT_URL = process.env.LARAVEL_WEBHOOK_URL?.replace('/webhook', '/alerts');
+    // Kirim ke Laravel hanya jika URL alert dikonfigurasi secara eksplisit
+    const LARAVEL_ALERT_URL = process.env.LARAVEL_ALERT_URL;
     if (LARAVEL_ALERT_URL) {
         try {
             await fetch(LARAVEL_ALERT_URL, {
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
-                    'X-API-Key': process.env.WA_WEBHOOK_KEY || '',
+                    'X-Webhook-Key': process.env.WA_WEBHOOK_KEY || '',
                 },
                 body: JSON.stringify({ title, message, severity, timestamp: Date.now() }),
             });

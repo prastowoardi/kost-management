@@ -7,6 +7,7 @@ use App\Models\Room;
 use App\Services\TenantRegistrationService;
 use App\Services\WhatsAppService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Throwable;
 
@@ -29,7 +30,12 @@ class PublicRegistrationController extends Controller
         $validated = $request->validate([
             'room_id' => 'required|exists:rooms,id',
             'name' => 'required|string|max:255',
-            'email' => ['required', 'email', Rule::unique('tenants')->whereNull('deleted_at')],
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('tenants')->whereNull('deleted_at'),
+                Rule::unique('users', 'email')->whereNull('deleted_at'),
+            ],
             'phone' => 'required|string|max:20',
             'id_card' => ['required', 'string', Rule::unique('tenants')->whereNull('deleted_at')],
             'address' => 'required|string',
@@ -41,12 +47,20 @@ class PublicRegistrationController extends Controller
             'emergency_contact_phone' => 'nullable|string|max:20',
         ]);
 
+        $photoPath = null;
+        $receiptPath = null;
+
         try {
-            if ($request->hasFile('photo')) {
-                $validated['photo'] = $request->file('photo')->store('tenants', 'private');
+            $room = Room::findOrFail($validated['room_id']);
+            if ($room->status !== 'available') {
+                return back()->withInput()->withErrors(['room_id' => 'Kamar sudah terisi atau tidak tersedia.']);
             }
 
-            $receiptPath = null;
+            if ($request->hasFile('photo')) {
+                $photoPath = $request->file('photo')->store('tenants', 'private');
+                $validated['photo'] = $photoPath;
+            }
+
             if ($request->hasFile('receipt_file')) {
                 $receiptPath = $request->file('receipt_file')->store('receipts');
             }
@@ -59,6 +73,13 @@ class PublicRegistrationController extends Controller
                     'receipt_file' => $receiptPath,
                 ]);
             } catch (\InvalidArgumentException $e) {
+                if ($photoPath) {
+                    Storage::disk('private')->delete($photoPath);
+                }
+                if ($receiptPath) {
+                    Storage::delete($receiptPath);
+                }
+
                 LogHelper::logError(
                     'PUBLIC_REGISTER_FAILED',
                     'Gagal registrasi publik: '.$e->getMessage(),
@@ -78,6 +99,13 @@ class PublicRegistrationController extends Controller
 
             return redirect()->route('public.register.success');
         } catch (Throwable $e) {
+            if ($photoPath) {
+                Storage::disk('private')->delete($photoPath);
+            }
+            if ($receiptPath) {
+                Storage::delete($receiptPath);
+            }
+
             LogHelper::logError('PUBLIC_REGISTER_FAILED', 'Gagal proses registrasi publik', $e);
 
             return back()->withInput()->withErrors(['room_id' => 'Gagal memproses pendaftaran. Silakan coba lagi.']);
@@ -88,9 +116,9 @@ class PublicRegistrationController extends Controller
     {
         $messages = $this->whatsapp->getRegistrationMessages(
             $tenant->name,
-            $tenant->room->room_number,
+            $tenant->room?->room_number ?? '-',
             date('d M Y', strtotime($tenant->entry_date)),
-            $tenant->room->price,
+            (float) ($tenant->room?->price ?? 0),
             $tenant->initial_password ?? null,
             $tenant->email
         );

@@ -95,6 +95,11 @@ class StorageSettingController extends Controller
 
     public function migrate(Request $request)
     {
+        $lock = Cache::lock('storage_migration.lock', 30);
+        if (! $lock->get()) {
+            return response()->json(['error' => 'Proses migrasi lain sedang berjalan.'], 409);
+        }
+
         try {
             $currentDisk = config('filesystems.default');
             if (! in_array($currentDisk, ['s3', 'public'], true)) {
@@ -119,6 +124,7 @@ class StorageSettingController extends Controller
                     'files' => $files,
                     'index' => 0,
                     'total' => count($files),
+                    'failed' => 0,
                 ];
             }
 
@@ -130,6 +136,7 @@ class StorageSettingController extends Controller
                     'percent' => 100,
                     'done' => 0,
                     'total' => 0,
+                    'failed' => 0,
                     'message' => 'Tidak ada file untuk dimigrasi.',
                 ]);
             }
@@ -139,17 +146,25 @@ class StorageSettingController extends Controller
             $files = $state['files'];
 
             $batch = min(self::BATCH_SIZE, $state['total'] - $state['index']);
-            $failed = 0;
+            $failed = (int) ($state['failed'] ?? 0);
 
             for ($i = 0; $i < $batch; $i++) {
                 $file = $files[$state['index']];
 
                 try {
-                    if (! $target->exists($file)) {
-                        $target->put($file, $source->get($file));
+                    $copiedOrExists = $target->exists($file);
+                    if (! $copiedOrExists) {
+                        $contents = $source->get($file);
+                        if ($contents === null) {
+                            throw new \RuntimeException("Gagal membaca file sumber: {$file}");
+                        }
+                        $copiedOrExists = (bool) $target->put($file, $contents);
+                        if (! $copiedOrExists) {
+                            throw new \RuntimeException("Gagal menulis file tujuan: {$file}");
+                        }
                     }
 
-                    if ($state['delete_source']) {
+                    if ($state['delete_source'] && $copiedOrExists) {
                         $source->delete($file);
                     }
                 } catch (Throwable $e) {
@@ -164,6 +179,7 @@ class StorageSettingController extends Controller
                 $state['index']++;
             }
 
+            $state['failed'] = $failed;
             $done = $state['index'];
             $percent = (int) round($done / $state['total'] * 100);
 
@@ -196,6 +212,8 @@ class StorageSettingController extends Controller
             LogHelper::logError('MIGRATE_STORAGE_FAILED', 'Gagal proses migrasi', $e);
 
             return response()->json(['error' => 'Gagal memproses migrasi.'], 500);
+        } finally {
+            $lock->release();
         }
     }
 

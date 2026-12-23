@@ -48,8 +48,10 @@ if (!API_KEY || API_KEY.length < 32) {
 
 function verifyApiKey(req) {
     const provided = req.get('X-API-Key') || '';
-    if (provided.length !== API_KEY.length) return false;
-    return crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(API_KEY));
+    const providedBuf = Buffer.from(provided, 'utf8');
+    const apiKeyBuf = Buffer.from(API_KEY, 'utf8');
+    if (providedBuf.length !== apiKeyBuf.length) return false;
+    return crypto.timingSafeEqual(providedBuf, apiKeyBuf);
 }
 
 function requireApiKey(req, res, next) {
@@ -115,6 +117,7 @@ async function getBrowser() {
         headless: true,
         args
     });
+    updateMetrics('chrome', true);
     browser.once('disconnected', () => {
         console.log('⚠️  Chrome terputus, akan diluncurkan ulang saat dibutuhkan.');
         browser = null;
@@ -250,12 +253,8 @@ function logBody(req) {
     console.log('📥 REQUEST INCOMING:', JSON.stringify(summary));
 }
 
-app.use((req, res, next) => {
-    if (req.method === 'POST') logBody(req);
-    next();
-});
-
 app.post('/send-message', requireApiKey, async (req, res) => {
+    logBody(req);
     const { number, message } = req.body;
 
     if (typeof message !== 'string' || !message.trim()) {
@@ -276,8 +275,7 @@ app.post('/send-message', requireApiKey, async (req, res) => {
         const jid = `${formattedNumber}@s.whatsapp.net`;
         await sock.sendMessage(jid, { text: message });
         
-        console.log(`✅ Pesan Berhasil Dikirim ke: ${formattedNumber}`);
-        console.log(`Pesan: ${message}`);
+        console.log(`✅ Pesan Berhasil Dikirim ke: ${maskPhone(formattedNumber)} (${message.length} chars)`);
         
         updateMetrics('message', true);
         res.json({ status: 'success' });
@@ -289,12 +287,15 @@ app.post('/send-message', requireApiKey, async (req, res) => {
 });
 
 app.post('/send-image', requireApiKey, async (req, res) => {
+    logBody(req);
     const { number, html, message } = req.body;
 
-    if (!html) {
-        console.log('⚠️  /send-image: html missing. body keys =', req.body ? Object.keys(req.body) : null, 'contentType =', req.get('content-type'));
-        return res.status(400).json({ status: 'error', message: 'HTML content missing' });
+    if (typeof html !== 'string' || !html.trim()) {
+        console.log('⚠️  /send-image: html missing or invalid. body keys =', req.body ? Object.keys(req.body) : null, 'contentType =', req.get('content-type'));
+        return res.status(400).json({ status: 'error', message: 'HTML content missing or invalid' });
     }
+
+    const safeCaption = typeof message === 'string' ? message : '';
 
     const formattedNumber = normalizeNumber(number);
     if (!formattedNumber) return res.status(400).json({ status: 'error', message: 'Field "number" wajib diisi dan harus berupa nomor WA yang valid' });
@@ -309,11 +310,10 @@ app.post('/send-image', requireApiKey, async (req, res) => {
             let page = null;
 
             console.log(`\n--- Proses Render Kwitansi ---`);
-            console.log(`Tujuan: ${formattedNumber}`);
+            console.log(`Tujuan: ${maskPhone(formattedNumber)}`);
 
             try {
                 page = await getRenderPage();
-                updateMetrics('chrome', true);
 
                 await page.setContent(html, { waitUntil: 'domcontentloaded' });
                 await page.waitForSelector('.card', { timeout: 5000 }).catch(() => {});
@@ -328,11 +328,10 @@ app.post('/send-image', requireApiKey, async (req, res) => {
 
                 await sock.sendMessage(jid, { 
                     image: imageBuffer, 
-                    caption: message 
+                    caption: safeCaption 
                 });
 
-                console.log(`Pesan: ${message}`);
-                console.log(`✅ Kwitansi Berhasil dikirim ke ${formattedNumber}`);
+                console.log(`✅ Kwitansi Berhasil dikirim ke ${maskPhone(formattedNumber)} (${safeCaption.length} chars)`);
                 
                 updateMetrics('image', true);
                 updateMetrics('message', true);
@@ -354,10 +353,16 @@ app.post('/send-image', requireApiKey, async (req, res) => {
     }
 });
 
-// Health check endpoint (public - no API key required)
+// Health check endpoint (ringkas untuk publik, detail hanya dengan API key)
 app.get('/health', (req, res) => {
     const health = getHealthStatus();
-    res.json(health);
+    if (verifyApiKey(req)) {
+        return res.json(health);
+    }
+    res.json({
+        status: health.status,
+        uptime: health.uptime,
+    });
 });
 
 const PORT = process.env.PORT || 3000;

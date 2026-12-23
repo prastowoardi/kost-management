@@ -7,14 +7,19 @@ const { sendAlert } = require('./alerts');
 
 let consecutiveFailures = 0;
 const MAX_CONSECUTIVE_FAILURES = 5;
+const ALERT_COOLDOWN_MS = 30 * 60 * 1000;
+let lastErrorRateAlertAt = 0;
+let lastMemoryAlertAt = 0;
 
 function checkAndAlert() {
+    const now = Date.now();
     const health = getHealthStatus();
     const errorRate = metrics.totalMessagesFailed / 
         (metrics.totalMessagesSent + metrics.totalMessagesFailed || 1);
 
-    // Alert 1: High error rate (>30%)
-    if (errorRate > 0.3 && metrics.totalMessagesSent > 10) {
+    // Alert 1: High error rate (>30%) with cooldown
+    if (errorRate > 0.3 && metrics.totalMessagesSent > 10 && now - lastErrorRateAlertAt >= ALERT_COOLDOWN_MS) {
+        lastErrorRateAlertAt = now;
         sendAlert(
             'High Error Rate Detected',
             `Error rate: ${(errorRate * 100).toFixed(1)}%\nTotal failed: ${metrics.totalMessagesFailed}\nTotal sent: ${metrics.totalMessagesSent}`,
@@ -37,12 +42,13 @@ function checkAndAlert() {
         consecutiveFailures = 0;
     }
 
-    // Alert 3: High memory usage (>500MB)
-    const memMB = process.memoryUsage().heapUsed / 1024 / 1024;
-    if (memMB > 500) {
+    // Alert 3: High memory usage (RSS >800MB) with cooldown
+    const memMB = process.memoryUsage().rss / 1024 / 1024;
+    if (memMB > 800 && now - lastMemoryAlertAt >= ALERT_COOLDOWN_MS) {
+        lastMemoryAlertAt = now;
         sendAlert(
             'High Memory Usage',
-            `Memory: ${memMB.toFixed(0)}MB\nChrome instances: ${metrics.chromeInstances}\nConsider restarting.`,
+            `RSS Memory: ${memMB.toFixed(0)}MB\nChrome launches: ${metrics.chromeInstances}\nConsider restarting.`,
             'warning'
         );
     }

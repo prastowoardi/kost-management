@@ -75,12 +75,7 @@ class BroadcastController extends Controller
     {
         $tenant = Tenant::with('room')->where('uuid', $id)->firstOrFail();
         $chats = [];
-        $error = null;
-
-        $chats = $this->whatsapp->getChats($tenant->phone);
-        if (empty($chats)) {
-            $error = 'Gateway Offline atau tidak ada chat';
-        }
+        $error = 'Riwayat chat belum tersedia pada WhatsApp Gateway saat ini.';
 
         return view('broadcast.chat-view', compact('tenant', 'chats', 'error'));
     }
