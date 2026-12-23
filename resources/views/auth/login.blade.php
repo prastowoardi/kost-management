@@ -1,192 +1,202 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Serrata Kost</title>
+    <title>Masuk - Serrata Kost</title>
+
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('serrata.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('serrata.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('serrata.png') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        a[href],
+        button:not(:disabled) {
+            cursor: pointer;
+        }
+        button:disabled {
+            cursor: not-allowed;
+        }
+        @keyframes gentle-settle {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .login-settle {
+                animation: gentle-settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
 </head>
-<body class="font-sans antialiased">
-    <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-white via-brand-50/50 to-stone-100 px-4 py-10">
-        <!-- Ambient blobs -->
-        <div class="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-brand-100/70 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-40 -right-32 h-[28rem] w-[28rem] rounded-full bg-brand-200/40 blur-3xl"></div>
-        <div class="pointer-events-none absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-purple-100/50 blur-3xl"></div>
+<body class="min-h-[100dvh] bg-[#f9f3ec] font-sans text-[#2f231d] antialiased selection:bg-[#f4e6d8] selection:text-[#2f231d]">
+    <div class="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-10 sm:px-6 sm:py-12">
 
-        <div class="relative z-10 grid w-full max-w-5xl items-center gap-10 lg:grid-cols-2">
-            <!-- Left Side - Illustration/Info -->
-            <div class="hidden lg:block">
-                <a href="/" class="mb-10 flex items-center gap-3">
-                    <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-soft">
-                        <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
-                    </span>
-                    <span class="text-2xl font-extrabold tracking-tight text-stone-900">
-                        Serrata <span class="text-brand-600">Kost</span>
-                    </span>
-                </a>
+        <main class="login-settle w-full max-w-[410px] rounded-[1.75rem] border border-[#eadfd2] bg-[#fffefd] px-6 pb-8 pt-9 text-center shadow-[0_20px_50px_-28px_rgba(120,62,42,0.2)] sm:px-8 sm:pt-10"
+              x-data="{ showPassword: false, submitting: false }"
+              @pageshow.window="submitting = false">
 
-                <h1 class="text-4xl font-extrabold leading-tight tracking-tight text-stone-900">
-                    Kelola kost kamu,<br>
-                    <span class="text-brand-600">lebih tenang & simpel.</span>
+            <!-- Doorway Arch Crest -->
+            <div class="mx-auto mb-5 flex h-[92px] w-[78px] items-center justify-center rounded-b-[14px] rounded-t-full bg-[#f4e6d8] p-3.5">
+                <img src="{{ asset('serrata.png') }}"
+                     alt="Logo Serrata Kost"
+                     width="48"
+                     height="48"
+                     fetchpriority="high"
+                     class="h-full w-full rounded-full object-contain">
+            </div>
+
+            <header class="mb-7">
+                <h1 class="text-2xl font-bold tracking-[-0.02em] text-[#2f231d]">
+                    Serrata Kost
                 </h1>
-                <p class="mt-4 max-w-md text-stone-500">
-                    Sistem manajemen kos untuk kamar, penghuni, pembayaran, dan keuangan dalam satu tempat.
+                <p class="mt-2 text-sm leading-relaxed text-[#5e493e]">
+                    Masuk untuk mengelola hunian, penghuni, dan pembayaran.
                 </p>
+            </header>
 
-                <div class="mt-10 space-y-4">
-                    <div class="flex items-start gap-4">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-lg shadow-soft ring-1 ring-stone-100">🏠</div>
-                        <div>
-                            <h3 class="font-bold text-stone-900">Kelola Kamar & Penghuni</h3>
-                            <p class="text-sm text-stone-500">Manajemen kamar, penghuni, dan fasilitas dalam satu platform.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-4">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-lg shadow-soft ring-1 ring-stone-100">💳</div>
-                        <div>
-                            <h3 class="font-bold text-stone-900">Pembayaran & Keuangan</h3>
-                            <p class="text-sm text-stone-500">Catat pembayaran sewa dan kelola keuangan dengan mudah.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-4">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-lg shadow-soft ring-1 ring-stone-100">📊</div>
-                        <div>
-                            <h3 class="font-bold text-stone-900">Laporan Real-time</h3>
-                            <p class="text-sm text-stone-500">Dashboard dan laporan lengkap untuk monitoring bisnis kos.</p>
-                        </div>
-                    </div>
-                </div>
+            @if(session('status'))
+            <div role="status" class="mb-5 flex items-start gap-2.5 rounded-[14px] border border-emerald-700/25 bg-emerald-50 px-4 py-3 text-left text-sm font-medium text-emerald-900">
+                <svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>{{ session('status') }}</span>
             </div>
+            @endif
 
-            <!-- Right Side - Login Form -->
-            <div class="mx-auto w-full max-w-md">
-                <div class="rounded-3xl border border-stone-100 bg-white p-7 shadow-card sm:p-9">
-                    <!-- Mobile Logo -->
-                    <div class="mb-7 lg:hidden">
-                        <div class="flex items-center gap-3">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-soft">
-                                <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
-                            </div>
-                            <div>
-                                <h1 class="text-xl font-extrabold tracking-tight text-stone-900">Serrata Kost</h1>
-                                <p class="text-sm text-stone-500">Sistem Manajemen Kos</p>
-                            </div>
-                        </div>
-                    </div>
+            @if(session('success'))
+            <div role="status" class="mb-5 flex items-start gap-2.5 rounded-[14px] border border-emerald-700/25 bg-emerald-50 px-4 py-3 text-left text-sm font-medium text-emerald-900">
+                <svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>{{ session('success') }}</span>
+            </div>
+            @endif
 
-                    <div class="mb-7">
-                        <h2 class="text-2xl font-extrabold tracking-tight text-stone-900">Welcome back</h2>
-                        <p class="mt-1 text-stone-500">Silakan login untuk melanjutkan</p>
-                    </div>
+            @if(session('error'))
+            <div role="alert" class="mb-5 flex items-start gap-2.5 rounded-[14px] border border-red-700/25 bg-red-50 px-4 py-3 text-left text-sm font-medium text-red-800">
+                <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-700" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                </svg>
+                <span>{{ session('error') }}</span>
+            </div>
+            @endif
 
-                    <!-- Session Status -->
-                    @if(session('status'))
-                    <div class="alert-success mb-4">
-                        <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                        <span>{{ session('status') }}</span>
-                    </div>
-                    @endif
+            <form method="POST" action="{{ route('login') }}" class="space-y-4 text-left" @submit="submitting = true">
+                @csrf
 
-                    <!-- Success Message -->
-                    @if(session('success'))
-                    <div class="alert-success mb-4">
-                        <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                        <span>{{ session('success') }}</span>
-                    </div>
-                    @endif
+                <!-- Email -->
+                <div>
+                    <label for="email" class="mb-1.5 block text-[13px] font-semibold text-[#46352c]">
+                        Email
+                    </label>
+                    <input id="email"
+                           type="email"
+                           name="email"
+                           value="{{ old('email') }}"
+                           required
+                           autofocus
+                           autocomplete="username"
+                           placeholder="email@contoh.com"
+                           @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
+                           class="block min-h-[48px] w-full rounded-[14px] border {{ $errors->has('email') ? 'border-red-700' : 'border-[#8f7a6c]' }} bg-[#fffefd] px-4 py-3 text-sm text-[#2f231d] shadow-none transition-colors placeholder:text-[#7a665a] hover:border-[#5e493e] focus:border-[#b84a39] focus:outline-none focus:ring-4 focus:ring-[#b84a39]/15">
+                    @error('email')
+                    <p id="email-error" role="alert" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-700">
+                        <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>{{ $message }}</span>
+                    </p>
+                    @enderror
+                </div>
 
-                    <!-- Error Message -->
-                    @if(session('error'))
-                    <div class="alert-error mb-4">
-                        <svg class="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
-                        <span>{{ session('error') }}</span>
-                    </div>
-                    @endif
-
-                    <form method="POST" action="{{ route('login') }}" class="space-y-5">
-                        @csrf
-
-                        <!-- Email -->
-                        <div>
-                            <label for="email" class="form-label mb-1.5">
-                                Email Address
-                            </label>
-                            <div class="relative">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                    <svg class="h-5 w-5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/>
-                                    </svg>
-                                </div>
-                                <input id="email" 
-                                        type="email" 
-                                        name="email" 
-                                        value="{{ old('email') }}" 
-                                        required 
-                                        autofocus
-                                        autocomplete="username"
-                                        placeholder="nama@email.com"
-                                        class="block w-full rounded-xl border-stone-200 bg-white py-3 pl-12 pr-4 text-sm text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500">
-                            </div>
-                            @error('email')
-                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Password -->
-                        <div>
-                            <label for="password" class="form-label mb-1.5">
-                                Password
-                            </label>
-                            <div class="relative">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                    <svg class="h-5 w-5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                                    </svg>
-                                </div>
-                                <input id="password" 
-                                        type="password" 
-                                        name="password" 
-                                        required
-                                        autocomplete="current-password"
-                                        placeholder="••••••••"
-                                        class="block w-full rounded-xl border-stone-200 bg-white py-3 pl-12 pr-4 text-sm text-stone-900 shadow-sm outline-none transition placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500">
-                            </div>
-                            @error('password')
-                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        {{-- Remember Me & Forgot Password
-                        <div class="flex items-center justify-between">
-                            @if (Route::has('password.request'))
-                            <a href="{{ route('password.request') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition">
-                                Forgot Password?
-                            </a>
-                            @endif
-                        </div>
-                        --}}
-
-                        <!-- Submit Button -->
-                        <button type="submit" 
-                                class="btn btn-primary w-full">
-                            Sign In
+                <!-- Password -->
+                <div>
+                    <label for="password" class="mb-1.5 block text-[13px] font-semibold text-[#46352c]">
+                        Kata sandi
+                    </label>
+                    <div class="relative">
+                        <input id="password"
+                               :type="showPassword ? 'text' : 'password'"
+                               type="password"
+                               name="password"
+                               required
+                               autocomplete="current-password"
+                               placeholder="Masukkan kata sandi"
+                               @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
+                               class="block min-h-[48px] w-full rounded-[14px] border {{ $errors->has('password') ? 'border-red-700' : 'border-[#8f7a6c]' }} bg-[#fffefd] py-3 pl-4 pr-14 text-sm text-[#2f231d] shadow-none transition-colors placeholder:text-[#7a665a] hover:border-[#5e493e] focus:border-[#b84a39] focus:outline-none focus:ring-4 focus:ring-[#b84a39]/15">
+                        <button type="button"
+                                @click="showPassword = !showPassword"
+                                :aria-pressed="showPassword.toString()"
+                                :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                                aria-label="Tampilkan kata sandi"
+                                class="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[48px] items-center justify-center rounded-r-[14px] text-[#5e493e] transition-colors hover:bg-[#f4e6d8] hover:text-[#2f231d] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#b84a39]">
+                            <svg x-show="!showPassword" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12 18 18.75 12 18.75 2.25 12 2.25 12z" />
+                                <circle cx="12" cy="12" r="2.75" />
+                            </svg>
+                            <svg x-cloak x-show="showPassword" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58A2.75 2.75 0 0014.42 14.42M9.88 5.09A9.77 9.77 0 0112 4.88c6 0 9.75 7.12 9.75 7.12a17.64 17.64 0 01-3.16 4.19M6.23 6.23A17.77 17.77 0 002.25 12s3.75 6.75 9.75 6.75a9.7 9.7 0 004.1-.9" />
+                            </svg>
                         </button>
-                    </form>
-
-                    <!-- Footer -->
-                    <div class="mt-7 border-t border-stone-100 pt-5 text-center">
-                        <p class="text-sm text-stone-400">
-                            © 2026 Serrata Kost. All rights reserved.
-                        </p>
                     </div>
+                    @error('password')
+                    <p id="password-error" role="alert" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-700">
+                        <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>{{ $message }}</span>
+                    </p>
+                    @enderror
                 </div>
-            </div>
-        </div>
+
+                <div class="pt-2">
+                    <button type="submit"
+                            :disabled="submitting"
+                            class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#b84a39] px-5 py-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#993c2d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#993c2d] active:scale-[0.985] disabled:opacity-75">
+                        <svg x-cloak x-show="submitting" class="h-4 w-4 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle class="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-95" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                        </svg>
+                        <span x-text="submitting ? 'Memproses...' : 'Masuk'">Masuk</span>
+                    </button>
+                </div>
+            </form>
+
+            <footer class="mt-6 text-xs text-[#5e493e]">
+                <span>Sleman, Yogyakarta</span>
+                <span aria-hidden="true">&middot;</span>
+                <a href="{{ url('/') }}"
+                   class="inline-flex min-h-[44px] items-center rounded-lg px-1 font-semibold text-[#993c2d] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#993c2d]">
+                    Lihat beranda
+                </a>
+            </footer>
+        </main>
+
+        <p class="mt-5 text-center text-xs text-[#5e493e]">
+            &copy; {{ date('Y') }} Serrata Kost
+        </p>
     </div>
 </body>
 </html>

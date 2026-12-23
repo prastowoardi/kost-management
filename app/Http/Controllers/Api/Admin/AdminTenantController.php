@@ -351,11 +351,11 @@ class AdminTenantController extends Controller
                     'email' => $validated['email'],
                     'phone' => $validated['phone'],
                     'id_card' => $validated['id_card'],
-                    'address' => $validated['address'] ?? $tenant->address,
+                    'address' => array_key_exists('address', $validated) ? $validated['address'] : $tenant->address,
                     'entry_date' => $validated['entry_date'] ?? $tenant->entry_date,
-                    'exit_date' => $validated['exit_date'] ?? $tenant->exit_date,
-                    'emergency_contact_name' => $validated['emergency_contact_name'] ?? $tenant->emergency_contact_name,
-                    'emergency_contact_phone' => $validated['emergency_contact_phone'] ?? $tenant->emergency_contact_phone,
+                    'exit_date' => array_key_exists('exit_date', $validated) ? $validated['exit_date'] : $tenant->exit_date,
+                    'emergency_contact_name' => array_key_exists('emergency_contact_name', $validated) ? $validated['emergency_contact_name'] : $tenant->emergency_contact_name,
+                    'emergency_contact_phone' => array_key_exists('emergency_contact_phone', $validated) ? $validated['emergency_contact_phone'] : $tenant->emergency_contact_phone,
                     'status' => $newStatus,
                 ];
 
