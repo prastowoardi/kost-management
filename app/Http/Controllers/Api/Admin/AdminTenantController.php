@@ -35,7 +35,10 @@ class AdminTenantController extends Controller
             },
             'complaints:id,tenant_id,status',
         ])
-        ->withCount(['payments', 'complaints'])
+        ->withCount([
+            'payments' => fn ($q) => $q->whereNull('deleted_at')->where('status', 'paid'),
+            'complaints',
+        ])
         ->orderBy('created_at', 'desc')
         ->get();
     }
@@ -330,7 +333,7 @@ class AdminTenantController extends Controller
                 $newPhotoPath = $request->file('photo')->store('tenants', 'private');
             }
 
-            $tenant = DB::transaction(function () use ($request, $tenant, $validated, $newPhotoPath) {
+            $tenant = DB::transaction(function () use ($request, $tenant, $validated, $newPhotoPath, &$oldPhotoPath) {
                 $room = Room::where(is_numeric($request->room_id) ? 'id' : 'uuid', $request->room_id)
                     ->lockForUpdate()
                     ->firstOrFail();
@@ -358,6 +361,9 @@ class AdminTenantController extends Controller
 
                 if ($newPhotoPath) {
                     $updateData['photo'] = $newPhotoPath;
+                } elseif ($request->boolean('remove_photo')) {
+                    $oldPhotoPath = $tenant->photo;
+                    $updateData['photo'] = null;
                 }
 
                 $tenant->update($updateData);
@@ -383,7 +389,7 @@ class AdminTenantController extends Controller
                 return $tenant;
             });
 
-            if ($oldPhotoPath && $newPhotoPath) {
+            if ($oldPhotoPath && ($newPhotoPath || $request->boolean('remove_photo'))) {
                 Storage::disk('private')->delete($oldPhotoPath);
                 Storage::disk('local')->delete($oldPhotoPath);
             }
