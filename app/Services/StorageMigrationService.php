@@ -19,21 +19,28 @@ class StorageMigrationService
         }
 
         $files = $source->allFiles();
-        $result = ['copied' => 0, 'skipped' => 0, 'deleted' => 0, 'total' => count($files)];
+        $result = ['copied' => 0, 'skipped' => 0, 'deleted' => 0, 'failed' => 0, 'total' => count($files)];
 
         foreach ($files as $file) {
             if ($this->shouldSkip($file)) {
                 continue;
             }
 
-            if (! $target->exists($file)) {
-                $target->put($file, $source->get($file));
+            $readyForDelete = $target->exists($file);
+            if (! $readyForDelete) {
+                $contents = $source->get($file);
+                if ($contents === null || ! $target->put($file, $contents)) {
+                    $result['failed']++;
+
+                    continue;
+                }
+                $readyForDelete = true;
                 $result['copied']++;
             } else {
                 $result['skipped']++;
             }
 
-            if ($deleteSource) {
+            if ($deleteSource && $readyForDelete) {
                 $source->delete($file);
                 $result['deleted']++;
             }

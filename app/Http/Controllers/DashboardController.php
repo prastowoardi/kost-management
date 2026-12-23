@@ -117,11 +117,12 @@ class DashboardController extends Controller
         try {
             $tenant = Tenant::with('room')->findOrFail($request->tenant_id);
             $daysLeft = (int) $request->days_left;
+            $roomNumber = $tenant->room?->room_number ?? '-';
             $message = $this->whatsapp->getReminderMessage(
                 $tenant->name,
-                $tenant->room->room_number,
+                $roomNumber,
                 $request->due_date,
-                $tenant->room->price,
+                (float) ($tenant->room?->price ?? 0),
                 $daysLeft
             );
 
@@ -130,7 +131,7 @@ class DashboardController extends Controller
             if ($success) {
                 LogHelper::log(
                     'SEND_REMINDER',
-                    "Mengirim reminder tagihan ke {$tenant->name} (Kamar {$tenant->room->room_number})"
+                    "Mengirim reminder tagihan ke {$tenant->name} (Kamar {$roomNumber})"
                 );
 
                 return response()->json(['status' => 'success', 'message' => 'Pesan penagihan berhasil terkirim!']);

@@ -9,6 +9,7 @@ use App\Services\DashboardAnalyticsService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class FinanceController extends Controller
@@ -40,19 +41,14 @@ class FinanceController extends Controller
             $query->where('category', $request->category);
         }
 
+        $summaryQuery = clone $query;
+
         $finances = $query->orderBy('transaction_date', 'desc')
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        $totalIncome = Finance::income()
-            ->where('transaction_date', '>=', $startDate)
-            ->where('transaction_date', '<=', $endDate)
-            ->sum('amount');
-
-        $totalExpense = Finance::expense()
-            ->where('transaction_date', '>=', $startDate)
-            ->where('transaction_date', '<=', $endDate)
-            ->sum('amount');
+        $totalIncome = (clone $summaryQuery)->where('type', 'income')->sum('amount');
+        $totalExpense = (clone $summaryQuery)->where('type', 'expense')->sum('amount');
 
         $balance = $totalIncome - $totalExpense;
 
@@ -204,9 +200,10 @@ class FinanceController extends Controller
 
     public function store(Request $request)
     {
+        $storedPath = null;
+
         try {
-            $cleanAmount = preg_replace('/[^0-9]/', '', $request->amount);
-            $request->merge(['amount' => $cleanAmount]);
+            $request->merge(['amount' => $this->normalizeAmount($request->amount)]);
 
             $validated = $request->validate([
                 'type' => 'required|in:income,expense',
@@ -219,7 +216,8 @@ class FinanceController extends Controller
             ]);
 
             if ($request->hasFile('receipt_file')) {
-                $validated['receipt_file'] = $request->file('receipt_file')->store('receipts');
+                $storedPath = $request->file('receipt_file')->store('receipts');
+                $validated['receipt_file'] = $storedPath;
             }
 
             $finance = Finance::create($validated);
@@ -228,7 +226,13 @@ class FinanceController extends Controller
 
             return redirect()->route('finances.index')
                 ->with('success', 'Data keuangan berhasil ditambahkan!');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
+            if ($storedPath) {
+                Storage::delete($storedPath);
+            }
+
             LogHelper::logError(
                 'CREATE_FINANCE_FAILED',
                 'Gagal menambah transaksi keuangan',
@@ -268,15 +272,11 @@ class FinanceController extends Controller
 
     public function update(Request $request, Finance $finance)
     {
-        try {
-            $cleanAmount = preg_replace('/[^0-9]/', '', $request->amount);
-            $request->merge(['amount' => $cleanAmount]);
+        $newStoredReceipt = null;
+        $oldReceiptToDelete = null;
 
-            if ($request->has('amount')) {
-                $request->merge([
-                    'amount' => str_replace('.', '', $request->amount),
-                ]);
-            }
+        try {
+            $request->merge(['amount' => $this->normalizeAmount($request->amount)]);
 
             $validated = $request->validate([
                 'type' => 'required|in:income,expense',
@@ -289,15 +289,19 @@ class FinanceController extends Controller
             ]);
 
             if ($request->hasFile('receipt_file')) {
-                if ($finance->receipt_file) {
-                    Storage::delete($finance->receipt_file);
-                }
-                $validated['receipt_file'] = $request->file('receipt_file')->store('receipts');
+                $oldReceiptToDelete = $finance->receipt_file;
+                $newStoredReceipt = $request->file('receipt_file')->store('receipts');
+                $validated['receipt_file'] = $newStoredReceipt;
             }
 
             $before = $finance->toArray();
             $finance->update($validated);
             $finance->touch();
+
+            if ($oldReceiptToDelete) {
+                Storage::delete($oldReceiptToDelete);
+            }
+
             $after = $finance->fresh()->toArray();
 
             LogHelper::log('UPDATE_FINANCE', 'Mengubah transaksi keuangan #'.$finance->id, $finance, [
@@ -307,7 +311,13 @@ class FinanceController extends Controller
 
             return redirect()->route('finances.index')
                 ->with('success', 'Data keuangan berhasil diupdate!');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
+            if ($newStoredReceipt) {
+                Storage::delete($newStoredReceipt);
+            }
+
             LogHelper::logError(
                 'UPDATE_FINANCE_FAILED',
                 "Gagal update transaksi keuangan #{$finance->id}",
@@ -316,6 +326,18 @@ class FinanceController extends Controller
 
             return back()->with('error', 'Gagal mengupdate transaksi')->withInput();
         }
+    }
+
+    private function normalizeAmount(mixed $raw): mixed
+    {
+        $value = is_string($raw) ? trim($raw) : $raw;
+        if (is_string($value) && ! is_numeric($value)) {
+            return str_starts_with($value, '-')
+                ? '-'.preg_replace('/[^0-9]/', '', $value)
+                : preg_replace('/[^0-9]/', '', $value);
+        }
+
+        return $value;
     }
 
     public function destroy(Finance $finance)

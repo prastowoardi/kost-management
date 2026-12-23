@@ -7,6 +7,7 @@ use App\Models\Facility;
 use App\Models\Room;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class RoomController extends Controller
@@ -34,6 +35,8 @@ class RoomController extends Controller
 
     public function store(Request $request)
     {
+        $imagePaths = [];
+
         try {
             $validated = $request->validate([
                 'room_number' => 'required|unique:rooms',
@@ -47,14 +50,13 @@ class RoomController extends Controller
                 'images.*' => 'image|mimes:jpeg,png,jpg|max:5120',
             ]);
 
-            $imagePaths = [];
             if ($request->hasFile('images')) {
                 foreach ($request->file('images') as $image) {
                     $imagePaths[] = $image->store('rooms');
                 }
             }
 
-            $validated['images'] = json_encode($imagePaths);
+            $validated['images'] = $imagePaths;
 
             $room = Room::create($validated);
 
@@ -66,7 +68,13 @@ class RoomController extends Controller
 
             return redirect()->route('rooms.index')
                 ->with('success', 'Kamar berhasil ditambahkan');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
+            foreach ($imagePaths as $storedPath) {
+                Storage::delete($storedPath);
+            }
+
             LogHelper::logError(
                 'CREATE_ROOM_FAILED',
                 'Gagal menambah kamar',
@@ -101,6 +109,8 @@ class RoomController extends Controller
 
     public function update(Request $request, Room $room)
     {
+        $newlyUploaded = [];
+
         try {
             $validated = $request->validate([
                 'room_number' => 'required|unique:rooms,room_number,'.$room->id,
@@ -116,47 +126,38 @@ class RoomController extends Controller
                 'new_images.*' => 'image|mimes:jpeg,png,jpg|max:5120',
             ]);
 
-            // Get old images data
             $oldImages = is_string($room->images)
-                ? json_decode($room->images, true)
-                : ($room->images ?? []);
+                ? (json_decode($room->images, true) ?: [])
+                : (is_array($room->images) ? $room->images : []);
 
-            // Images to keep from old ones
-            $keepImages = $request->input('keep_images', []);
-
-            // Calculate deleted images
+            $requestedKeep = array_map('strval', (array) $request->input('keep_images', []));
+            $keepImages = array_values(array_intersect($oldImages, $requestedKeep));
             $deletedImages = array_diff($oldImages, $keepImages);
 
-            // Delete removed images from storage
+            $finalImages = $keepImages;
+
+            if ($request->hasFile('new_images')) {
+                foreach ($request->file('new_images') as $image) {
+                    $path = $image->store('rooms');
+                    $finalImages[] = $path;
+                    $newlyUploaded[] = $path;
+                }
+            }
+
+            $validated['images'] = $finalImages;
+
+            unset($validated['keep_images'], $validated['new_images']);
+
+            $before = $room->toArray();
+            $room->update($validated);
+            $after = $room->fresh()->toArray();
+
             foreach ($deletedImages as $deletedImage) {
                 if (Storage::exists($deletedImage)) {
                     Storage::delete($deletedImage);
                 }
             }
 
-            // Start with kept images
-            $finalImages = $keepImages;
-
-            // Upload and add new images
-            if ($request->hasFile('new_images')) {
-                foreach ($request->file('new_images') as $image) {
-                    $path = $image->store('rooms');
-                    $finalImages[] = $path;
-                }
-            }
-
-            // Update validated data with final images
-            $validated['images'] = json_encode($finalImages);
-
-            // Remove non-database fields
-            unset($validated['keep_images']);
-            unset($validated['new_images']);
-
-            $before = $room->toArray();
-            $room->update($validated);
-            $after = $room->fresh()->toArray();
-
-            // Sync facilities
             if ($request->has('facilities')) {
                 $room->facilities()->sync($request->facilities);
             } else {
@@ -170,7 +171,13 @@ class RoomController extends Controller
 
             return redirect()->route('rooms.show', $room)
                 ->with('success', 'Kamar berhasil diupdate!');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
+            foreach ($newlyUploaded as $storedPath) {
+                Storage::delete($storedPath);
+            }
+
             LogHelper::logError('UPDATE_ROOM_FAILED', "Gagal update kamar #{$room->id}", $e);
 
             return back()->with('error', 'Gagal mengupdate kamar')->withInput();
@@ -190,18 +197,6 @@ class RoomController extends Controller
         }
 
         try {
-            $images = is_string($room->images)
-                ? json_decode($room->images, true)
-                : ($room->images ?? []);
-
-            if (! empty($images)) {
-                foreach ($images as $image) {
-                    if (Storage::exists($image)) {
-                        Storage::delete($image);
-                    }
-                }
-            }
-
             $deletedData = $room->toArray();
             $room->delete();
 
@@ -240,6 +235,8 @@ class RoomController extends Controller
 
             return redirect()->back()
                 ->with('success', 'Status kamar berhasil diupdate');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             LogHelper::logError('UPDATE_ROOM_STATUS_FAILED', "Gagal update status kamar #{$room->id}", $e);
 
