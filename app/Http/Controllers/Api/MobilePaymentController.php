@@ -20,22 +20,6 @@ class MobilePaymentController extends Controller
         private PaymentService $paymentService,
     ) {}
 
-    public function index(Request $request)
-    {
-        $tenant = $request->user()->tenant;
-
-        if (! $tenant) {
-            return response()->json([], 200);
-        }
-
-        $payments = Payment::where('tenant_id', $tenant->id)
-            ->whereIn('status', ['paid', 'overdue', 'rejected'])
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return response()->json($payments);
-    }
-
     public function getHistory(Request $request)
     {
         $user = $request->user();

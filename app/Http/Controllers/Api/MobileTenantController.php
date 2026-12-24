@@ -3,32 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Payment;
-use App\Models\Tenant;
 use Illuminate\Http\Request;
 
 class MobileTenantController extends Controller
 {
-    public function getDashboardData(Request $request)
-    {
-        $user = $request->user();
-        // Ambil data tenant beserta info kamarnya
-        $tenant = \App\Models\Tenant::with('room')->where('user_id', $user->id)->first();
-
-        // Ambil tagihan terbaru yang belum lunas
-        $latestPayment = \App\Models\Payment::where('tenant_id', $tenant->id)
-            ->where('status', 'pending')
-            ->first();
-
-        return response()->json([
-            'status' => 'success',
-            'user_name' => $user->name,
-            'room_number' => $tenant->room->name ?? 'Belum ada kamar',
-            'floor' => $tenant->room->floor ?? '-',
-            'bill_amount' => $latestPayment ? $latestPayment->amount : 0,
-        ]);
-    }
-
     public function getProfile(Request $request)
     {
         $user = $request->user();
@@ -97,18 +75,6 @@ class MobileTenantController extends Controller
             'payment_status' => $paymentStatus,
             'bill_amount' => $tenant->room->price ?? 0,
             'latest_payment_id' => $latestPayment ? ($latestPayment->uuid ?: $latestPayment->id) : null,
-        ]);
-    }
-
-    public function getPayments(Request $request)
-    {
-        $payments = Payment::where('tenant_id', function ($query) use ($request) {
-            $query->select('id')->from('tenants')->where('user_id', $request->user()->id);
-        })->latest()->get();
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $payments,
         ]);
     }
 }

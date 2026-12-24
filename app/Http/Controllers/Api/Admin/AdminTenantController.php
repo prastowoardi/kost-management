@@ -102,11 +102,6 @@ class AdminTenantController extends Controller
         ]);
     }
 
-    public function allRooms()
-    {
-        return Room::all();
-    }
-
     public function availableRooms()
     {
         return Room::where('status', 'available')->get();

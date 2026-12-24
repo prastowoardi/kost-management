@@ -4,9 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\LogHelper;
 use App\Http\Controllers\Controller;
-use App\Models\Complaint;
-use App\Models\Payment;
-use App\Models\Room;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -108,16 +105,6 @@ class MobileAuthController extends Controller
                 'message' => 'Gagal logout',
             ], 500);
         }
-    }
-
-    public function getAdminStats()
-    {
-        return response()->json([
-            'total_rooms' => Room::count(),
-            'occupied_rooms' => Room::where('status', 'occupied')->count(),
-            'pending_complaints' => Complaint::where('status', 'pending')->count(),
-            'monthly_income' => Payment::whereMonth('created_at', now()->month)->sum('amount'),
-        ]);
     }
 
     public function changePassword(Request $request)
